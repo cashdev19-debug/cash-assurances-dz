@@ -1,42 +1,83 @@
 {% extends 'base.html' %}
-{% load static %}
-{% load wagtailcore_tags wagtailimages_tags navigation_tags %}
+{% load static wagtailcore_tags wagtailimages_tags navigation_tags i18n %}
 {% block content %}
-  <section>
-    <div class="max-w-full p-10 mx-auto text-center bg-gray-100">
-      <h2 class="text-black text-3xl font-bold mb-6 md:text-4xl ">{{ self.title }}</h2>
-      <p class="text-slate-600 text-base leading-relaxed ">{{ self.subtitle }}</p>
+  <section class="relative isolate overflow-hidden border-b border-slate-200/70 bg-gray-100">
+    <div class="mx-auto max-w-4xl px-4 py-10 text-center sm:px-6 md:py-14">
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl md:text-5xl" data-reveal="fade-up">
+        {{ self.title }}
+      </h1>
+      {% if self.subtitle %}
+        <p class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base" data-reveal="fade-up" data-reveal-delay="180">
+          {{ self.subtitle }}
+        </p>
+      {% endif %}
     </div>
   </section>
-  <section class="my-6 mb-15">
-    {% if self.sections %}
-      {% for section in self.sections %}
-        <div class="space-y-4 pt-4 px-5">
-          <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 my-10">
-            <div class="h-0.5 bg-cash/80"></div>
-            <h2 class="text-2xl shrink-0 text-md font-bold uppercase tracking-wider text-slate-700 ">{{ section.value.title }}</h2>
-            <div class="h-0.5 bg-cash/80"></div>
-          </div>
-          <div class="grid gap-3 sm:grid-cols-3 px-5">
-            {% for doc in section.value.documents %}
-              <a href="{{ doc.document.url }}" target="_blank" rel="noopener noreferrer" class="group flex items-center p-4 bg-white  rounded-xl border border-slate-400/80  hover:border-cash/40 transition-all shadow-sm hover:shadow-md">
-                <div class="w-10 h-10 rounded-lg bg-slate-100  text-cash flex items-center justify-center shrink-0 group-hover:bg-cash group-hover:text-white transition-colors">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <div class="ml-3.5 flex-1 min-w-0">
-                  <p class="text-sm font-semibold text-slate-900  truncate group-hover:text-cash transition-colors">{{ doc.title }}</p>
-                  <p class="text-xs text-slate-400 uppercase font-medium">{{ doc.file_extension|default:'PDF' }}</p>
-                </div>
-                <svg class="w-4 h-4 text-slate-400 group-hover:text-cash ml-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-              </a>
-            {% endfor %}
-          </div>
+  <div class="bg-slate-50/70 py-10 sm:py-14">
+    <main class="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
+      {% if self.sections %}
+        {% for section in self.sections %}
+          <section class="space-y-5" data-reveal="fade-up" data-reveal-trigger="load">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+              <div class="h-px bg-slate-200"></div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 sm:text-base">
+                  {{ section.value.title }}
+                </h2>
+               {%comment%}
+                {% if section.value.documents %}
+                  <span class="rounded-full bg-cash/10 px-2.5 py-0.5 text-xs font-bold text-cash">
+                    {{ section.value.documents|length }}
+                  </span>
+                {% endif %}
+                {%endcomment%}
+              </div>
+              <div class="h-px bg-slate-200"></div>
+            </div>
+            {% if section.value.documents %}
+              <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"
+                   data-reveal-stagger="60" data-reveal-children="fade-up">
+                {% for doc in section.value.documents %}
+                  <a href="{{ doc.document.url }}"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     class="group flex items-center gap-3.5 rounded-2xl border border-slate-200/90 bg-white p-4 text-start shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-cash/40 hover:shadow-md">
+                    <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-cash/10 text-cash ring-1 ring-cash/15 transition-colors duration-200 group-hover:bg-cash group-hover:text-white">
+                      <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="line-clamp-2 text-sm font-bold leading-snug text-slate-900 transition-colors group-hover:text-cash">
+                        {{ doc.title|default:doc.document.title }}
+                      </p>
+                      <div class="mt-1 flex flex-wrap items-center gap-2">
+                        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                          {{ doc.file_extension|default:'PDF' }}
+                        </span>
+                        {% if doc.document.file_size %}
+                          <span class="text-[11px] font-medium text-slate-400">
+                            {{ doc.document.file_size|filesizeformat }}
+                          </span>
+                        {% endif %}
+                      </div>
+                    </div>
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors group-hover:bg-cash/10 group-hover:text-cash">
+                      <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                      </svg>
+                    </span>
+                  </a>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </section>
+        {% endfor %}
+      {% else %}
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+          <p class="text-sm font-medium text-slate-500">{% trans "No documents available at the moment." %}</p>
         </div>
-      {% endfor %}
-    {% endif %}
-  </section>
+      {% endif %}
+    </main>
+  </div>
 {% endblock %}
