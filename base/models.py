@@ -311,11 +311,25 @@ class Agence(ClusterableModel):
         
 class MentionsLegalesPage(Page):
     subtitle = models.CharField(max_length=200)
+    sommaire_label = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name=("Titre personnalisé du sommaire"),
+        help_text=("Laissez vide pour utiliser « Sommaire »."),
+    )
+    haut_de_page_label = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name=("Texte personnalisé « Haut de page »"),
+        help_text=("Laissez vide pour utiliser « Haut de page »."),
+    )
     text = StreamField([
         ("text_blocks",ParagraphBlock()),
     ])
     content_panels = Page.content_panels + [
         FieldPanel("subtitle"),
+        FieldPanel("sommaire_label"),
+        FieldPanel("haut_de_page_label"),
         FieldPanel("text"),
     ]
 class DocumentsLegalesPage(Page):
