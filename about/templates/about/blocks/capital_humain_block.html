@@ -34,7 +34,7 @@
               {% endfor %}
             </svg>
             <div data-fit class="absolute flex aspect-square items-center justify-center" style="left:{{ centre.left }};top:{{ centre.top }};width:{{ centre.width }}">
-              <div class="{{ FADE }} wrap-break-words text-balance text-center text-[length:calc(3.1cqw*var(--k,1))] leading-[1.35] text-neutral-900 rtl:leading-[1.6]" style="--d:.4s;width:{{ centre.text_w }}">{{ centre_html }}</div>
+              <div class="{{ FADE }} wrap-break-words text-balance text-center text-[calc(3.1cqw*var(--k,1))] leading-[1.35] text-neutral-900 rtl:leading-[1.6]" style="--d:.4s;width:{{ centre.text_w }}">{{ centre_html }}</div>
             </div>
             {% for b in bubbles %}
               <div class="absolute" style="left:{{ b.left }};top:{{ b.top }};width:{{ b.width }}">
