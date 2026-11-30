@@ -5,15 +5,17 @@
 {% load compress %}
 {% get_current_language as LANGUAGE_CODE %}
 {% block content %}
-  <main class="max-w-2xl mx-auto px-6 py-12">
+ 
+<main class="max-w-2xl mx-auto px-6 py-12" data-reveal="blur">
     <div class="border border-cash rounded-lg bg-white p-6 shadow-sm">
       <div class="flex items-center justify-between mb-5 pb-4 border-b border-gray-200">
         <div class="flex items-center gap-2 text-sm">
-          <span class="font-bold text-lg">{{ self.title }}</span>
+          <span class="font-bold text-lg" data-reveal="blur-down">{{ self.title }}</span>
         </div>
       </div>
       {% for page in settings.base.top_navbar.links %}
-        <ul class="tree-root [&>.tree-item]:ps-0 text-sm font-medium space-y-0.5">
+       {% widthratio forloop.counter 1 50 as duree %} 
+        <ul class="tree-root [&>.tree-item]:ps-0 text-sm font-medium space-y-0.5" data-reveal="blur-down" data-reveal-delay="{{duree}}" data-reveal-trigger="load">
           <li class="tree-item">
             <div class="transition-all duration-120 ease-[ease] border-s-3 border-s-transparent hover:border-s-cash hover:bg-[#fafafa] flex items-center gap-2 py-2 px-3 rounded-e-md cursor-pointer select-none group" data-toggle="{{ page.value.title_fr|cut:' ' }}">
               <span class="{% if page.value.menu_items %}toggle-icon{% endif %} w-4 h-4 flex items-center justify-center text-xs font-bold text-black">
@@ -27,7 +29,7 @@
                   </svg>
                 {% endif %}
               </span>
-              <span class="flex-1 flex items-center gap-2">
+              <span class="flex-1 flex items-center gap-2 ">
                 <span class="font-bold">
                   {% if LANGUAGE_CODE == 'fr' %}
                     {{ page.value.title_fr }}
