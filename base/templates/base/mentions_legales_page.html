@@ -1,57 +1,113 @@
 {% extends 'base.html' %}
-{% load static %}
-{% load wagtailcore_tags wagtailimages_tags navigation_tags %}
+{% load static compress%}
+{% load wagtailcore_tags wagtailimages_tags navigation_tags i18n %}
 {% block content %}
-  <section>
-    <div class="max-w-full p-10 mx-auto text-center bg-gray-100">
-      <h2 class="text-black text-3xl font-bold mb-6 md:text-4xl">{{ self.title }}</h2>
-      <p class="text-slate-600 text-base leading-relaxed">{{ self.subtitle }}</p>
+  <section id="top" class="relative isolate overflow-hidden bg-linear-to-b">
+    <div class="absolute inset-x-0 top-0 -z-10 h-px bg-linear-to-r from-transparent via-cash/40 to-transparent"></div>
+    <div class="mx-auto max-w-4xl px-6 py-14 text-center md:py-20">
+      <h1 class="text-3xl font-bold tracking-tight text-gray-900 md:text-5xl" data-reveal="fade-up">
+        {{ self.title }}
+      </h1>
+      {% if self.subtitle %}
+        <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 md:text-lg" data-reveal="fade-up" data-reveal-delay="250">
+          {{ self.subtitle }}
+        </p>
+      {% endif %}
     </div>
   </section>
+  <div class="sticky top-26 z-20 border-b border-gray-200 bg-white/90 backdrop-blur lg:hidden">
+    <nav aria-label="Table of contents" class="no-scrollbar flex gap-2 overflow-x-auto px-4 py-3" data-toc-mobile>
+      {% for link in self.text %}
+        <a href="#{{ link.id }}" data-toc-link
+           class="shrink-0 rounded-full border border-gray-200 bg-white px-4 py-1.5 text-sm font-semibold text-gray-600 transition-colors
+                  hover:border-cash/40 hover:text-cash
+                  aria-current:border-cash aria-current:bg-cash aria-current:text-white">
+          {{ link.value.title }}
+        </a>
+      {% endfor %}
+    </nav>
+  </div>
+
   <section class="w-full">
-    <div class="w-full">
-      <section class="w-full relative lg:py-18 py-6">
-        <div class="px-6 sm:px-12 xl:px-20">
-          <div class="flex flex-col md:flex-row w-full gap-8 items-start">
-            <div class="w-full md:w-64 md:shrink-0 md:border-e md:border-cash/20 mt-10 md:sticky md:top-30 self-start">
-              <ul class="tab-nav flex flex-col md:items-start items-center lg:gap-6 gap-4">
-                {% for link in self.text %}
-                  <li>
-                    <a href="#{{ link.id }}" class="text-base leading-7 text-cash font-semibold hover:text-cash transition-colors">{{ link.value.title }}</a>
-                  </li>
-                {% endfor %}
-              </ul>
-            </div>
-            <div class="w-full max-md:px-2 flex-1 min-w-0 mt-10">
-              {% for text in self.text %}
-                <div id="{{ text.id }}" class="my-10 scroll-mt-36">
-                  <h2 class="font-bold lg:text-4xl text-3xl text-gray-900 mb-5">{{ text.value.title }}</h2>
-                  {% for segment in text.value.text|richtext_lists %}
-                    {% if segment.type == 'list' %}
-                      <ul class="max-w-fit my-2">
-                        {% for item in segment.items %}
-                          <div class="flex gap-x-3">
-                            <li>
-                              <span class="size-5 flex justify-center items-center rounded-full">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" class="size-3 font-semibold align-bottom self-end" height="16" fill="currentColor" class="bi bi-circle" viewBox="0 0 16 16">
-                                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
-                                </svg>
-                              </span>
-                            </li>
-                            <span class="flex font-normal text-lg leading-8 text-gray-700">{{ item }}</span>
-                          </div>
-                        {% endfor %}
-                      </ul>
-                    {% else %}
-                      <div class="font-normal text-lg leading-8 text-gray-700">{{ segment.content|safe }}</div>
-                    {% endif %}
-                  {% endfor %}
-                </div>
+    <div class="mx-auto max-w-7xl px-6 py-10 sm:px-12 lg:py-16 xl:px-20">
+      <div class="grid items-start gap-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-14">
+        <aside class="hidden lg:sticky lg:top-30 lg:block">
+          <p class="mb-4 text-xs font-bold uppercase tracking-[0.15em] text-gray-400">
+            {% trans "Sommaire" %}
+          </p>
+          <nav aria-label="Table of contents">
+            <ul class="space-y-1 border-s border-gray-200">
+              {% for link in self.text %}
+                <li>
+                  <a href="#{{ link.id }}" data-toc-link
+                     class="-ms-px block border-s-2 border-transparent py-2 ps-4 pe-2 text-[15px] font-semibold leading-6 text-gray-500 transition-all
+                            hover:border-cash/40 hover:text-gray-900
+                            aria-current:border-cash aria-current:bg-cash/5 aria-current:text-cash">
+                    {{ link.value.title }}
+                  </a>
+                </li>
               {% endfor %}
-            </div>
-          </div>
+            </ul>
+          </nav>
+          <a href="#top" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-gray-400 transition-colors hover:text-cash">
+            <svg class="size-4 rtl:-scale-x-100" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M10 17a1 1 0 0 1-1-1V6.4L5.7 9.7a1 1 0 0 1-1.4-1.4l5-5a1 1 0 0 1 1.4 0l5 5a1 1 0 1 1-1.4 1.4L11 6.4V16a1 1 0 0 1-1 1z" clip-rule="evenodd"/>
+            </svg>
+            <span>{% trans "Haut de page" %}</span>
+          </a>
+        </aside>
+
+        <div class="min-w-0 space-y-6">
+          {% for text in self.text %}
+            <article id="{{ text.id }}" data-toc-section data-reveal="fade-up"
+                     class="scroll-mt-48 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-gray-200/60 transition-shadow hover:shadow-md sm:p-8 lg:scroll-mt-36">
+
+              <header class="mb-6 flex items-center gap-4">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-cash/10 text-base font-bold text-cash">
+                  {{ forloop.counter|stringformat:"02d" }}
+                </span>
+                <h2 class="text-2xl font-bold leading-tight text-gray-900 sm:text-3xl">{{ text.value.title }}</h2>
+              </header>
+
+              <div class="space-y-4 text-lg leading-8 text-gray-700
+                          [&_a]:font-semibold [&_a]:text-cash [&_a]:underline-offset-4 [&_a:hover]:underline
+                          [&_strong]:font-semibold [&_strong]:text-gray-900">
+                {% for segment in text.value.text|richtext_lists %}
+                  {% if segment.type == 'list' %}
+                    <ul class="my-2 space-y-3">
+                      {% for item in segment.items %}
+                        <li class="flex items-start gap-3">
+                          <svg class="mt-2 size-4 shrink-0 text-cash" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0z" clip-rule="evenodd"/>
+                          </svg>
+                          <span>{{ item }}</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% else %}
+                    <div>{{ segment.content|safe }}</div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </article>
+          {% endfor %}
         </div>
-      </section>
+
+      </div>
     </div>
   </section>
+
+  <style>
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+
+  
 {% endblock %}
+
+{%block extra_js%}
+{% compress js%}
+<script src="{% static 'js/mentions_legales.js' %}"></script>
+{% endcompress %}
+{% endblock %}
+
