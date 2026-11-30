@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% load static wagtailcore_tags navigation_tags i18n compress %}
 {% block content %}
-  <section class="relative isolate overflow-hidden bg-linear-to-b from-cash/10 via-cash/5 to-slate-50">
-    <div class="absolute inset-x-0 top-0 -z-10 h-px bg-linear-to-r from-transparent via-cash/40 to-transparent"></div>
+  <section class="relative isolate overflow-hidden bg-gray-100">
+    <div class="absolute inset-x-0 top-0 -z-10 h-px bg-white"></div>
     <div class="mx-auto max-w-3xl px-6 py-12 text-center md:py-16">
       <h1 class="text-3xl font-bold tracking-tight text-slate-900 md:text-5xl" data-reveal="fade-up">{{ self.title }}</h1>
     </div>
@@ -13,8 +13,6 @@
         {% for niveau in niveau_0 %}
           <div class="relative z-10 w-full max-w-md overflow-hidden rounded-3xl bg-cash p-6 text-center text-white shadow-xl shadow-cash/20 ring-1 ring-white/15 sm:p-7"
                data-reveal="zoom-in">
-            <div class="pointer-events-none absolute -end-10 -top-10 size-32 rounded-full bg-white/10"></div>
-            <div class="pointer-events-none absolute -bottom-12 -start-8 size-28 rounded-full bg-black/10"></div>
             <span class="relative mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
               <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M4 21h16M8 7h4M8 11h4M8 15h4" />
