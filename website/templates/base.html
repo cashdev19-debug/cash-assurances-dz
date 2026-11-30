@@ -131,8 +131,11 @@
 {% endif %}
 {% endcomment %}
 {% block content %}{% endblock %}
-<div class="w-full bg-white  md:bg-contain bg-cover bg-no-repeat max-md:bg-[url('/media/images/Illustration_panoramique-mobile.png')]  max-md:bg-contain md:bg-[url('/media/images/Illustration_panoramique.png')]  bg-center">  
-  {% include 'includes/prefooter.html' %}{% include 'includes/footer.html' %}</div>
+<div class="w-full bg-white  md:bg-contain bg-contain bg-no-repeat max-md:bg-[url('/media/images/Illustration_panoramique-mobile.png')]  max-md:bg-contain md:bg-[url('/media/images/Illustration_panoramique.png')]  max-md:bg-bottom bg-bottom">  
+  {% include 'includes/prefooter.html' %}
+  {% include 'includes/footer.html' %}
+</div>
+{% include 'includes/copyright_footer.html' %}
   {% include "chatbot/widget.html" %}
 <script  src="{% static 'js/reveal.js' %}"></script>     
 {% compress js %}

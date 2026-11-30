@@ -57,22 +57,4 @@
   {% endfor %}
 </footer>
 <hr class="text-gray-500" />
-<footer class="footer sm:footer-horizontal bg-cash-800/90 footer-center text-white p-4 ">
-  <aside>
-    <div class="flex items-center justify-between flex-wrap gap-6 ">
-      <div>
-        {% localized_title settings.base.footer  lang 'copyrights' as copyrights %}
-          {{ copyrights|safe }}
-      </div>
-      <div class="flex flex-wrap gap-2">
-        {%for image in settings.base.footer.copyright_thumbnails%}
-       {% localized_title image.value lang as title %}
-        <div class="lg:tooltip" data-tip="{{title}}">
-        {%image image.value.logo width-500 class="size-10 object-cover bg-white rounded-md p-0.5"%}
-        </div>
-        {%endfor%}
-      </div>
-    </div>
-  </aside>
-</footer>
 {% endspaceless %}
