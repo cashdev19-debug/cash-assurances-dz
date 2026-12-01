@@ -35,7 +35,6 @@ class CTAStructValue(StructValue):
         return [lang] + [code for code in LANGS if code != lang]
 
     def _localized(self, prefix):
-        """Return the first non-empty `<prefix>_<lang>` value, current language first."""
         for code in self._lang_order():
             value = self.get(f"{prefix}_{code}")
             if value:
@@ -48,18 +47,13 @@ class CTAStructValue(StructValue):
 
     @property
     def href(self):
-        # 1. Page (current language first, then fallback)
         for code in self._lang_order():
             page = self.get(f"link_page_{code}")
             if page and page.url:
                 return page.url
-
-        # 2. Document
         document = self.get("link_document")
         if document:
             return document.url
-
-        # 3. External URL
         return self.get("link_url") or ""
 
 
@@ -70,8 +64,11 @@ class LinkBlock(blocks.StructBlock):
     link_page_fr = blocks.PageChooserBlock(required=False)
     link_page_en = blocks.PageChooserBlock(required=False,null=True)
     link_page_ar = blocks.PageChooserBlock(required=False,null=True)
-    link_document = DocumentChooserBlock(required=False,help_text="Used if no page  is selected")
-    link_url = blocks.URLBlock(required=False, help_text="Used if no page or document is selected")
+    link_document_fr = DocumentChooserBlock(required=False,label="Document (FR)",help_text="Utilisé si aucune page n'est sélectionnée.",)
+    link_document_en = DocumentChooserBlock(required=False,label="Document (EN)",help_text="Used if no page is selected.",)
+    link_document_ar = DocumentChooserBlock(required=False,label="Document (AR)",
+        help_text="يُستخدم إذا لم يتم اختيار صفحة.")
+    link_url = blocks.URLBlock(required=False,help_text="Utilisé si aucune page ou document n'est sélectionné" )
     
     class Meta:
         template = "base/blocks/link_block.html"

@@ -112,7 +112,6 @@ class preFooter(BaseGenericSetting):
     title_en = models.CharField(max_length=255,null=True)
     title_ar = models.CharField(max_length=255,null=True)
     buttons = StreamField([("links",LinkBlock()),],use_json_field=True,blank=True,default=[])
-    
     panels = [
                 MultiFieldPanel(
                     [
@@ -167,7 +166,6 @@ class footer(BaseGenericSetting):
                     FieldPanel("links"),
                      MultiFieldPanel([FieldRowPanel([FieldPanel("copyrights_fr"),FieldPanel('copyrights_en'),FieldPanel('copyrights_ar'),
                                                         ]),],"Text"),
-                    
                     FieldPanel("copyright_thumbnails"),
                 ],
                 "Footer",
