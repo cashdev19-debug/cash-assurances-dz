@@ -1,7 +1,7 @@
 {% load static navigation_tags wagtailcore_tags wagtailimages_tags i18n %}
 
 <div class="mx-auto max-w-full px-4 sm:px-6 lg:px-8">
-  <section class="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-8 lg:p-10" data-reveal="fade-up">
+  <section class="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-8 lg:p-10" data-reveal="fade-up" data-reveal-trigger="load">
     <div class="flex flex-col items-start gap-8 lg:flex-row lg:gap-12">
       <div class="w-full lg:sticky lg:top-28 lg:w-72 lg:shrink-0 xl:w-80">
         
@@ -9,13 +9,7 @@
           {{ self.title }}
         </h2>
         <span class="mt-3 block h-1 w-10 rounded-full bg-cash"></span>
-
-        {% if self.subtitle %}
-
-        {% endif %}
       </div>
-
-      <!-- Cards Grid -->
       <div class="grid w-full flex-1 grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
            data-reveal-stagger="70" data-reveal-children="fade-up">
         {% for product in self.products %}
@@ -23,7 +17,6 @@
              target="_blank"
              rel="noopener noreferrer"
              class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-100 shadow-2xs transition-all duration-200 hover:-translate-y-1 hover:border-cash/50 hover:shadow-lg">
-
             <div class="relative aspect-4/3 w-full overflow-hidden bg-slate-200">
               {% if product.image %}
                 {% picture product.image format-{avif} width-500 alt=product.title class="size-full object-cover transition-transform duration-300 group-hover:scale-105" %}
@@ -44,7 +37,6 @@
           </a>
         {% endfor %}
       </div>
-
     </div>
   </section>
 </div>

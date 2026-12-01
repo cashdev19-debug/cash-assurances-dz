@@ -132,7 +132,7 @@
       <div class="mx-auto max-w-360 px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
         <h2 class="mb-8 flex items-center gap-3 text-2xl font-bold text-gray-900 sm:text-3xl" data-reveal="fade-up">
           <span class="h-7 w-1.5 rounded-full bg-cash"></span>
-          {% if lang == 'fr' %}Autres produits{% elif lang == 'en' %}Other products{% elif lang == 'ar' %}منتجات أخرى{% endif %}
+          {% if LANGUAGE_CODE == 'fr' %}Autres produits{% elif LANGUAGE_CODE == 'en' %}Other products{% elif LANGUAGE_CODE == 'ar' %}منتجات أخرى{% endif %}
         </h2>
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {% for product in related_products %}
@@ -144,7 +144,7 @@
               <div class="min-w-0 flex-1">
                 <h3 class="line-clamp-2 text-base font-bold leading-snug text-zinc-900 transition-colors group-hover:text-cash sm:text-lg">{{ product.title }}</h3>
                 <span class="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-cash">
-                  {% if lang == 'fr' %}Voir le produit{% elif lang == 'en' %}View product{% elif lang == 'ar' %}عرض المنتج{% endif %}
+                  {% if LANGUAGE_CODE == 'fr' %}Voir le produit{% elif LANGUAGE_CODE == 'en' %}View product{% elif LANGUAGE_CODE == 'ar' %}عرض المنتج{% endif %}
                   <svg class="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" /></svg>
                 </span>
               </div>
