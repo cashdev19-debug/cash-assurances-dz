@@ -1,104 +1,188 @@
 {% extends 'base.html' %}
-{% load static %}
-{% load wagtailcore_tags wagtailimages_tags navigation_tags %}
-{% load compress %}
-
-{% block extra_css %}
-{% compress css %}
-<link rel="stylesheet" type="text/css" href="{%static 'css/image_carousel.css'%}">
-{% endcompress %}
-{% endblock %}
-{% block content %} 
-<section>
-<section  class="bg-gray-100/50 py-12 sm:py-16 min-h-screen"><div class="lg:px-16 px-4"><div class="mx-auto max-w-7xl"><div class="grid grid-cols-1 lg:grid-cols-[5fr_2fr] gap-8 lg:gap-12 items-start"><main class="lg:border-e lg:border-gray-300 lg:pe-12"data-reveal="bounce-down">{%if self.category%}<div class="mb-3 flex gap-1" ><span class="text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 bg-cash text-white  rounded-3xl" >{{self.category.name}}</span></div>{%endif%}<h1 class="text-2xl sm:text-4xl font-bold text-gray-900 tracking-tight leading-tight mb-4">{{self.title}}</h1><div class="flex items-center gap-1.5 text-gray-400 mb-6"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg><time class="text-xs text-gray-500">{{self.date}}</time></div><div class="relative w-full h-80 sm:h-112.5 overflow-hidden mb-8 rounded-3xl">{%picture self.cover_image original class="w-full h-full object-cover"%}</div><article class="prose prose-sm sm:prose-base max-w-none text-gray-700 leading-relaxed space-y-6">{{self.text|safe|style_quotes}}</article>
-{%if self.carousel_images.all%}<div class="mt-12 pt-6 border-t border-gray-200 flex items-center gap-4"><div x-data="imageGallery()" class="container mx-auto px-4 py-8">   
-        <div x-show="showCarousel" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="fixed inset-0 bg-black/95 z-50 flex items-center justify-center backdrop-blur-sm" @click.self="showCarousel = false" @keydown.escape.window="showCarousel = false" @keydown.left.window="prevImage()" @keydown.right.window="nextImage()">   
-<div class="relative w-full max-w-6xl mx-4"><button @click="showCarousel = false" class="absolute -top-16 right-0 text-white hover:text-gray-300 transition text-4xl z-10 bg-white/10 rounded-full w-12 h-12 flex items-center justify-center hover:bg-white/20"> ✕ </button><div class="relative overflow-hidden rounded-2xl shadow-2xl"><div class="carousel-transition flex" :style="'transform: translateX(-' + (currentIndex * 100) + '%)'"><template x-for="(image, index) in images" :key="index"><div class="w-full shrink-0 relative"><img :src="image.src" :alt="image.alt" class="w-full h-[90vh] object-cover"><div class="absolute bottom-0 left-0 right-0 p-8 bg-linear-to-t from-black/90 to-transparent"><h2 class="text-white text-3xl font-bold mb-2" x-text="image.title"></h2><p class="text-white/80 text-lg" x-text="image.description"></p></div></div></template></div></div>
-<button @click="prevImage()" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/30 text-white rounded-full p-4 backdrop-blur-sm transition-all hover:scale-110 border border-white/20"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
-<button @click="nextImage()" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/30 text-white rounded-full p-4 backdrop-blur-sm transition-all hover:scale-110 border border-white/20">
-<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button></div></div>
-        <div class="mb-12"><div class="accordion-container rounded-2xl bg-base-300 p-2 shadow-xl"><template x-for="(image, index) in images" :key="'accordion-' + index">
-                    <div class="accordion-item group " :class="{ 'active': activeIndex === index }" @mouseenter="activeIndex = index" @click="openCarousel(index)">
-                        <img :src="image.src" class="w-full h-full object-cover absolute inset-0">      
-                        <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-black/10 transition-all duration-300"></div>
-                        <div class="absolute inset-0 flex items-center justify-center group-hover:opacity-0 transition-opacity duration-300" x-show="activeIndex !== index">
-                        </div>
-                        <div class="absolute bottom-0 left-0 right-0 p-8 text-white transform transition-all duration-500" :class="activeIndex === index ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'">
-                        </div>
-                        <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <div class="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
-                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-                </template>
-            </div>
-        </div>
-    </div>
-</div>
-{%endif%}
-</main><aside class="space-y-8 lg:sticky lg:top-30" >          
-<div class="bg-white p-5 border border-gray-200 shadow-sm rounded-3xl"><h3 class="text-xs font-bold uppercase tracking-wider text-gray-900 mb-4 pb-2 border-b border-gray-100">Articles récents</h3><div class="space-y-4">
-    {% for post in related_posts %}
-     {% widthratio forloop.counter 1 100 as duree %} 
-      <a href="{% pageurl post %}" class="group flex items-start gap-3" data-reveal="bounce-down" data-reveal-delay="{{duree}}">
-        <div class="w-16 h-16 shrink-0 overflow-hidden rounded-xl">
-          {% picture post.cover_image width-400 class='w-full h-full object-cover group-hover:scale-105 transition duration-300' %}
-        </div>
-        <div class="flex flex-col">
-          <h4 class="text-xs font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-gray-600 transition">{{ post.title }}</h4>
-          <span class="text-[10px] text-gray-400 mt-1">{{ post.date }}</span>
-        </div>
+{% load static wagtailcore_tags wagtailimages_tags navigation_tags compress i18n %}
+{% block content %}
+  <div class="bg-slate-50/80">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
+      <a href="{% pageurl self.get_parent %}"
+         class="group inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition-colors hover:text-cash">
+        <svg class="size-4 transition-transform group-hover:-translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5m0 0 6-6m-6 6 6 6" />
+        </svg>
+        {% trans "Retour aux actualités" %}
       </a>
-    {% endfor %}
-  </div>
-</div>
-{%comment%}
-this is the newsletter block 
-                    <div class="bg-cash-800 text-white p-6 border border-cash shadow-sm rounded-3xl">
-                        <span class="text-[10px] font-semibold tracking-widest uppercase text-white/60 block mb-2">
-                            Have a Project in Mind?
-                        </span>
-                        <h3 class="text-lg font-bold leading-snug mb-3">
-                            Let's Build Something Great Together
-                        </h3>
-                        <p class="text-xs text-white/80 leading-relaxed mb-6">
-                            Consult your architectural ideas with our expert design team today.
-                        </p>
-                        <a href="#" 
-                           class="inline-flex items-center justify-center w-full bg-white text-gray-900 hover:bg-gray-100 text-xs font-bold py-3 uppercase tracking-wider transition">
-                            Get in Touch
-                        </a>
-                    </div>
-
-
-                    {%endcomment%}
-                </aside>
-
+      <div class="mt-5 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <main class="min-w-0">
+          <header data-reveal="fade-up">
+            {% if self.category %}
+              <span class="mb-3 inline-block rounded-full bg-cash px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
+                {{ self.category.name }}
+              </span>
+            {% endif %}
+            <h1 class="text-balance text-3xl font-bold leading-tight tracking-tight text-gray-900 sm:text-4xl lg:text-5xl">
+              {{ self.title }}
+            </h1>
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-3">
+              <div class="flex items-center gap-2 text-sm text-slate-500">
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 7V3m8 4V3M5 11h14M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z" />
+                </svg>
+                <time datetime="{{ self.date|date:'Y-m-d' }}">{{ self.date|date:"j F Y" }}</time>
+              </div>
+              <button type="button" x-data="{ copied: false }"
+                      @click="if (navigator.share) { navigator.share({ title: document.title, url: location.href }).catch(() => {}) } else { navigator.clipboard.writeText(location.href); copied = true; setTimeout(() => copied = false, 2000) }"
+                      class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-slate-600 transition-colors hover:border-cash/40 hover:text-cash">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+                  <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+                </svg>
+                <span x-show="!copied">{% trans "Partager" %}</span>
+                <span x-show="copied" x-cloak>{% trans "Lien copié" %}</span>
+              </button>
             </div>
-
-        </div>
+          </header>
+          {% if self.cover_image %}
+            <div class="mt-6 aspect-16/10 overflow-hidden rounded-3xl bg-slate-200 shadow-lg shadow-slate-900/5 sm:aspect-video" data-reveal="zoom-in">
+              {% picture self.cover_image width-1200 class="size-full object-cover" %}
+            </div>
+          {% endif %}
+          <article class="prose prose-base mt-8 max-w-none text-gray-700 sm:prose-lg
+                          prose-headings:font-bold prose-headings:text-gray-900
+                          prose-a:font-semibold prose-a:text-cash prose-img:rounded-2xl">
+            {{ self.text|safe|style_quotes }}
+          </article>
+          {% if self.carousel_images.all %}
+            <section class="mt-12 border-t border-slate-200 pt-8" x-data="imageGallery()">
+              <h2 class="mb-5 flex items-center gap-3 text-xl font-bold text-gray-900">
+                {% trans "Galerie" %}
+                <span class="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-600">{{ self.carousel_images.all|length }}</span>
+              </h2>
+              <div class="hidden h-112 gap-2 md:flex lg:h-128" data-reveal="fade-up">
+                <template x-for="(image, index) in images" :key="'acc-' + index">
+                  <button type="button"
+                          @mouseenter="activeIndex = index" @focus="activeIndex = index" @click="openCarousel(index)"
+                          class="group relative h-full min-w-0 cursor-pointer overflow-hidden rounded-2xl bg-slate-200 transition-[flex] duration-500 ease-out focus-visible:ring-4 focus-visible:ring-cash/40"
+                          :class="activeIndex === index ? 'flex-[6_1_0%]' : 'flex-[1_1_0%]'"
+                          :aria-label="image.title || image.alt">
+                    <img :src="image.card || image.src" :alt="image.alt" loading="lazy"
+                         class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <span class="absolute inset-0 bg-linear-to-t from-black/80 via-black/10 to-black/10 transition-opacity duration-500"
+                          :class="activeIndex === index ? 'opacity-100' : 'opacity-70'"></span>
+                    <span class="absolute start-3 top-3 flex size-8 items-center justify-center rounded-full bg-black/40 text-xs font-bold text-white backdrop-blur-sm"
+                          x-text="String(index + 1).padStart(2, '0')"></span>
+                    <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-start text-white transition-all duration-500"
+                          :class="activeIndex === index ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'">
+                      <span class="line-clamp-2 text-base font-semibold leading-snug" x-text="image.title"></span>
+                      <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                      </span>
+                    </span>
+                  </button>
+                </template>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:hidden" data-reveal="fade-up">
+                <template x-for="(image, index) in images" :key="'grid-' + index">
+                  <button type="button" @click="openCarousel(index)"
+                          class="group relative aspect-square cursor-pointer overflow-hidden rounded-2xl bg-slate-200 focus-visible:ring-4 focus-visible:ring-cash/40"
+                          :aria-label="image.title || image.alt">
+                    <img :src="image.thumb || image.src" :alt="image.alt" loading="lazy"
+                         class="size-full object-cover transition-transform duration-500 group-active:scale-105">
+                    <span class="absolute inset-0 bg-linear-to-t from-black/40 to-transparent"></span>
+                    <span class="absolute bottom-2 end-2 flex size-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                      </svg>
+                    </span>
+                  </button>
+                </template>
+              </div>
+              <div x-show="showCarousel" x-cloak x-transition.opacity.duration.200ms x-trap.inert.noscroll="showCarousel"
+                   @keydown.escape.window="showCarousel = false"
+                   @keydown.arrow-left.window="showCarousel && prevImage()"
+                   @keydown.arrow-right.window="showCarousel && nextImage()"
+                   class="fixed inset-0 z-60 flex flex-col bg-black/95"
+                   role="dialog" aria-modal="true" aria-label="{% trans 'Galerie' %}">
+                <div class="flex items-center justify-between px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white">
+                  <span class="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold" x-text="(currentIndex + 1) + ' / ' + images.length"></span>
+                  <button type="button" @click="showCarousel = false" aria-label="{% trans 'Fermer' %}"
+                          class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/25">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                  </button>
+                </div>
+                <div class="relative min-h-0 flex-1"
+                     @click.self="showCarousel = false"
+                     @touchstart.passive="$el.dataset.tx = $event.touches[0].clientX"
+                     @touchend.passive="let d = $el.dataset.tx - $event.changedTouches[0].clientX; if (Math.abs(d) > 50) { d > 0 ? nextImage() : prevImage() }">
+                  <template x-for="(image, index) in images" :key="'big-' + index">
+                    <figure x-show="currentIndex === index" x-transition.opacity.duration.150ms
+                            class="absolute inset-0 flex items-center justify-center p-2 sm:p-8"
+                            @click.self="showCarousel = false">
+                      <img :src="image.src" :alt="image.alt" loading="lazy" class="max-h-full max-w-full rounded-lg object-contain">
+                      <figcaption x-show="image.title" x-text="image.title"
+                                  class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-10 text-center text-sm text-white/90 sm:text-base"></figcaption>
+                    </figure>
+                  </template>
+                  <button type="button" @click="prevImage()" aria-label="{% trans 'Précédent' %}"
+                          class="absolute start-2 top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/25 sm:start-5 sm:size-12">
+                    <svg class="size-5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                  </button>
+                  <button type="button" @click="nextImage()" aria-label="{% trans 'Suivant' %}"
+                          class="absolute end-2 top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/25 sm:end-5 sm:size-12">
+                    <svg class="size-5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                  </button>
+                </div>
+              </div>
+            </section>
+          {% endif %}
+        </main>
+        <aside class="lg:sticky lg:top-30 lg:self-start">
+          <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 class="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3 text-xs font-bold uppercase tracking-wider text-gray-900">
+              <span class="h-4 w-1 rounded-full bg-cash"></span>
+              {% trans "Articles récents" %}
+            </h2>
+            <div class="space-y-4" data-reveal-stagger="80" data-reveal-children="fade-up">
+              {% for post in related_posts %}
+                <a href="{% pageurl post %}" class="group flex items-start gap-4">
+                  <div class="size-20 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+                    {% picture post.cover_image width-400 class='size-full object-cover transition duration-300 group-hover:scale-105' %}
+                  </div>
+                  <div class="min-w-0 flex-1 py-0.5">
+                    <h3 class="line-clamp-3 text-sm font-bold leading-snug text-gray-900 transition-colors group-hover:text-cash">{{ post.title }}</h3>
+                    <time class="mt-1.5 block text-xs text-slate-400" datetime="{{ post.date|date:'Y-m-d' }}">{{ post.date|date:"j F Y" }}</time>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
-</section>
-  </section>
+  </div>
 {% endblock %}
-{%block extra_js%}
-{% compress js%}
-<script>
-  window.galleryImages = [
-    {% for image in self.carousel_images.all %}
-      {% image image.image original  as tmp_img %}
-      {
-        src: "{{ tmp_img.url }}",
-        alt: "Carousel image",
-        title: "{{ image.caption|default:''|escapejs }}",
-        description: ""
-      },
-    {% endfor %}
-  ];
-</script>
-<script src="{% static 'js/news_detail.js' %}"></script>
-{% endcompress %}
-{%endblock%}
+
+{% block extra_js %}
+  {% if self.carousel_images.all %}
+    <script>
+      window.galleryImages = [
+        {% for image in self.carousel_images.all %}
+          {% image image.image fill-500x500 as thumb %}
+          {% image image.image fill-900x700 as card %}
+          {% image image.image width-1600 as big %}
+          {
+            src: "{{ big.url }}",
+            thumb: "{{ thumb.url }}",
+            card: "{{ card.url }}",
+            alt: "{{ image.caption|default:self.title|escapejs }}",
+            title: "{{ image.caption|default:''|escapejs }}",
+            description: ""
+          }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+    </script>
+    {% compress js %}
+    <script src="{% static 'js/news_detail.js' %}"></script>
+    {% endcompress %}
+  {% endif %}
+{% endblock %}

@@ -1,11 +1,11 @@
 from django import template
-
-# import site:
 from wagtail.models import Site, Locale
 from django.utils.html import format_html,format_html_join
 from products.models import ProductCategory
 from django.utils.safestring import mark_safe
 import re
+from urllib.parse import unquote,urlparse
+import unicodedata
 
 register = template.Library()
 
@@ -17,8 +17,6 @@ def get_site_root(context):
 @register.simple_tag
 def print_multiple(value, count):
     return " ".join([value] * int(count))
-
-
 
 
 @register.simple_tag
@@ -33,8 +31,6 @@ def purecounterDisplay(value):
             "<span data-purecounter-start='0' data-purecounter-end='{}' data-purecounter-duration='1'  class='purecounter'><p></p></span>",
             value,
         )
-
-
 
 @register.inclusion_tag('products/tags/product_categories.html', takes_context=True)
 def productCategories(context):
@@ -255,3 +251,79 @@ def localized_title(obj, lang="fr", base_field="title"):
         if val:
             return val
     return ""
+
+def _norm(path):
+    return (path or "").rstrip("/") or "/"
+ 
+ 
+ 
+ 
+ #---------------------- navbar active tags ---------------------#
+def _norm(path):
+    path = unicodedata.normalize("NFC", unquote(path or ""))
+    return (path.rstrip("/") or "/").lower()
+ 
+ 
+def _score(path, url):
+    if not url or url.startswith(("http://", "https://", "mailto:", "tel:", "#")):
+        return 0
+    target = _norm(urlparse(url).path)
+    path = _norm(path)
+    if path == target:
+        return len(target)
+    if target.count("/") >= 2 and path.startswith(target + "/"):
+        return len(target)
+    return 0
+ 
+ 
+def _link_item(value, lang, request):
+    page = value.get(f"link_page_{lang}") or value.get("link_page_fr")
+    if page:
+        url = page.get_url(request=request) or ""
+    else:
+        doc = value.get("link_document")
+        url = (doc.url if doc else "") or value.get("link_url") or ""
+    title = value.get(f"title_{lang}") or value.get("title_fr") or ""
+    return {"title": title, "url": url, "active": False, "score": 0, "children": []}
+ 
+ 
+# ------------------------------------------------------------------ tags
+@register.simple_tag
+def is_active(request_path, url):
+    return _score(request_path, url) > 0
+ 
+ 
+@register.simple_tag(takes_context=True)
+def nav_dropdown(context, block, lang):
+    request = context.get("request")
+    path = getattr(request, "path", "") or ""
+ 
+    items, flat = [], []
+    for sub in block.get("menu_items") or []:
+        if sub.block_type == "link":
+            item = _link_item(sub.value, lang, request)
+            items.append(item)
+            flat.append(item)
+        elif sub.block_type == "sub_dropdown":
+            group = {"title": sub.value.get("title", ""), "url": "", "active": False,
+                     "score": 0, "children": []}
+            for child in sub.value.get("items") or []:
+                c = _link_item(child, lang, request)
+                group["children"].append(c)
+                flat.append(c)
+            items.append(group)
+ 
+    # Only the most specific match is active (avoids two highlighted links)
+    best = 0
+    for it in flat:
+        it["score"] = _score(path, it["url"])
+        best = max(best, it["score"])
+    for it in flat:
+        it["active"] = best > 0 and it["score"] == best
+ 
+    for it in items:
+        if it["children"]:
+            it["active"] = any(c["active"] for c in it["children"])
+ 
+    title = block.get(f"title_{lang}") or block.get("title_fr") or ""
+    return {"title": title, "items": items, "active": any(i["active"] for i in items)}

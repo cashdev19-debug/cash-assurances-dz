@@ -1,1 +1,94 @@
-{% load wagtailcore_tags navigation_tags %} {% load i18n %} {% get_current_language as lang %} {% if screen == 'mobile' %} <a onclick="toggleDropdown('mobileDropdown-{{ self.title_fr }}', 'mobileChevron-{{ self.title_fr }}')" class="flex items-center justify-between w-full px-4 py-0.5 rounded-lg text-sm text-zinc-500 hover:bg-zinc-50 bg-transparent border-0 cursor-pointer"> {% if lang == 'fr' %} {{ self.title_fr }} {% elif lang == 'en' %} {{ self.title_en }} {% elif lang == 'ar' %} {{ self.title_ar }} {% endif %} <svg id="mobileChevron-{{ self.title_fr }}" class="transition-transform" width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg"> <path d="m1 1 4 4 4-4" stroke="#71717b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /> </svg> </a> <div id="mobileDropdown-{{ self.title_fr }}" class="hidden flex-col ps-4"> {% for sub_block in self.menu_items %} {% if sub_block.block_type == 'link' %} {% if lang == 'fr' %} <a href="{% pageurl sub_block.value.link_page_fr %}" class="px-4 py-2 rounded-lg text-sm text-zinc-500 hover:bg-zinc-50">{{ sub_block.value.title_fr }}</a> {% elif lang == 'en' %} <a href="{% pageurl sub_block.value.link_page_en %}" class="px-4 py-2 rounded-lg text-sm text-zinc-500 hover:bg-zinc-50">{{ sub_block.value.title_en }}</a> {% elif lang == 'ar' %} <a href="{% pageurl sub_block.value.link_page_ar %}" class="px-4 py-2 rounded-lg text-sm text-zinc-500 hover:bg-zinc-50">{{ sub_block.value.title_ar }}</a> {% endif %} {% endif %} {% endfor %} </div> {% else %} <div class="relative group"> <button class="flex items-center gap-1.5 text-sm text-zinc-700 font-medium cursor-pointer bg-transparent border-0 py-2"> {% if lang == 'fr' %} {{ self.title_fr }} {% elif lang == 'en' %} {{ self.title_en }} {% elif lang == 'ar' %} {{ self.title_ar }} {% endif %} <svg id="desktopChevron" class="transition-transform group-hover:rotate-180" width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg"> <path d="m1 1 4 4 4-4" stroke="#71717b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /> </svg> </button> <div class="absolute top-full start-0 mt-1 w-max bg-white border border-zinc-200 rounded-xl shadow-lg py-2 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all"> {% for sub_block in self.menu_items %} {% if sub_block.block_type == 'link' %} {% if lang == 'fr' %} <a href="{% pageurl sub_block.value.link_page_fr %}" class="block px-4 py-2 text-sm font-semibold text-zinc-600 hover:bg-zinc-50">{{ sub_block.value.title_fr }}</a> {% elif lang == 'en' %} <a href="{% pageurl sub_block.value.link_page_en %}" class="block px-4 py-2 text-sm font-semibold text-zinc-600 hover:bg-zinc-50">{{ sub_block.value.title_en }}</a> {% elif lang == 'ar' %} <a href="{% pageurl sub_block.value.link_page_ar %}" class="block px-4 py-2 text-sm font-semibold text-zinc-600 hover:bg-zinc-50">{{ sub_block.value.title_ar }}</a> {% endif %} {% endif %} {% endfor %} </div> </div> {% endif %}
+{% load navigation_tags i18n %}
+{% get_current_language as lang %}
+{% nav_dropdown self lang as dd %}
+
+{% if screen == 'mobile' %}
+  <div x-data="{ open: {% if dd.active %}true{% else %}false{% endif %} }" class="border-b border-zinc-100">
+    <button type="button" @click="open = !open" :aria-expanded="open"
+            class="group flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-2 py-3.5 text-start text-base font-medium transition-colors
+                   {% if dd.active %}text-zinc-900{% else %}text-zinc-600 hover:text-zinc-900{% endif %}">
+      <span class="relative inline-block py-0.5 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-cash after:transition-transform after:duration-300 rtl:after:origin-right
+                   {% if dd.active %}font-semibold after:scale-x-100{% else %}after:scale-x-0 group-active:after:scale-x-100{% endif %}">{{ dd.title }}</span>
+      <span class="flex size-7 shrink-0 items-center justify-center rounded-full transition-all duration-200"
+            :class="open ? 'rotate-180 bg-cash/10 text-cash' : 'bg-zinc-100 text-zinc-500'">
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+          <path d="m1 1 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+    </button>
+
+    <div x-show="open" x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 -translate-y-1"
+         x-transition:enter-end="opacity-100 translate-y-0">
+      <div class="mb-3 ms-3 me-2 flex flex-col border-s border-zinc-200 ps-4">
+        {% for item in dd.items %}
+          {% if item.children %}
+            <span class="pb-1 pt-4 text-[11px] font-bold uppercase tracking-[0.15em] text-zinc-400">{{ item.title }}</span>
+            {% for child in item.children %}
+              {% if child.url %}
+                <a href="{{ child.url }}" {% if child.active %}aria-current="page"{% endif %}
+                   class="group block py-2.5 text-[15px] transition-colors
+                          {% if child.active %}text-zinc-900{% else %}text-zinc-500 hover:text-zinc-900{% endif %}">
+                  <span class="relative inline-block py-0.5 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-cash after:transition-transform after:duration-300 rtl:after:origin-right
+                               {% if child.active %}font-semibold after:scale-x-100{% else %}after:scale-x-0 group-active:after:scale-x-100{% endif %}">{{ child.title }}</span>
+                </a>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+              {% if item.url %}
+                <a href="{{ item.url }}" {% if item.active %}aria-current="page"{% endif %}
+                   class="group block py-2.5 text-[15px] transition-colors
+                          {% if item.active %}text-zinc-900{% else %}text-zinc-500 hover:text-zinc-900{% endif %}">
+                  <span class="relative inline-block py-0.5 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-cash after:transition-transform after:duration-300 rtl:after:origin-right
+                               {% if item.active %}font-semibold after:scale-x-100{% else %}after:scale-x-0 group-active:after:scale-x-100{% endif %}">{{ item.title }}</span>
+                </a>
+              {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+{% else %}
+  <div class="group relative">
+    <button type="button" aria-haspopup="true"
+            class="relative flex cursor-pointer items-center gap-1.5 border-0 bg-transparent py-2 text-sm font-medium transition-colors
+                   after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-center after:rounded-full after:bg-cash
+                   after:transition-transform after:duration-300
+                   {% if dd.active %}font-semibold text-zinc-900 after:scale-x-100
+                   {% else %}text-zinc-700 after:scale-x-0 group-hover:after:scale-x-100 group-focus-within:after:scale-x-100{% endif %}">
+      {{ dd.title }}
+      <svg class="transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180 {% if dd.active %}text-cash{% else %}text-zinc-500{% endif %}"
+           width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+        <path d="m1 1 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <div class="invisible absolute start-0 top-full z-50 pt-2 opacity-0 transition-all duration-150
+                group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+      <div class="w-max min-w-48 rounded-xl border border-zinc-200 bg-white py-2 shadow-lg">
+        {% for item in dd.items %}
+          {% if item.children %}
+            <span class="block px-4 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-zinc-400">{{ item.title }}</span>
+            {% for child in item.children %}
+              {% if child.url %}
+                <a href="{{ child.url }}" {% if child.active %}aria-current="page"{% endif %}
+                   class="block border-s-2 px-4 py-2 text-sm font-semibold transition-colors
+                          {% if child.active %}border-cash bg-cash/5 text-cash{% else %}border-transparent text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900{% endif %}">
+                  {{ child.title }}
+                </a>
+              {% endif %}
+            {% endfor %}
+          {% elif item.url %}
+            <a href="{{ item.url }}" {% if item.active %}aria-current="page"{% endif %}
+               class="block border-s-2 px-4 py-2 text-sm font-semibold transition-colors
+                      {% if item.active %}border-cash bg-cash/5 text-cash{% else %}border-transparent text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900{% endif %}">
+              {{ item.title }}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+{% endif %}

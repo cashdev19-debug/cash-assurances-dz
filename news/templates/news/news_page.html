@@ -1,109 +1,134 @@
 {% extends 'base.html' %}
 {% load static wagtailcore_tags wagtailimages_tags navigation_tags i18n %}
-{% get_current_language as lang %}
-{% spaceless %}
 {% block content %}
-  <section>
-    <div class="max-w-full p-10 mx-auto text-center bg-gray-100">
-      <h2 class="text-black text-3xl font-bold mb-6 md:text-4xl">{{ self.title }}</h2>
-      <p class="text-slate-600 text-base leading-relaxed">{{ self.subtitle }}</p>
+  <section class="relative isolate overflow-hidden bg-gray-100">
+    <div class="absolute inset-x-0 top-0 -z-10 h-px "></div>
+    <div class="mx-auto max-w-3xl px-6 py-12 text-center md:py-16">
+      <h1 class="text-balance text-3xl font-bold tracking-tight text-gray-900 md:text-5xl" data-reveal="fade-up">{{ self.title }}</h1>
+      {% if self.subtitle %}
+        <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 md:text-lg" data-reveal="fade-up" data-reveal-delay="250">{{ self.subtitle }}</p>
+      {% endif %}
     </div>
   </section>
-  <div class="max-w-400 mx-auto">
-    <main class="mt-10">
-      <div class="md:flex md:space-x-2 px-2 lg:p-0">
-        <div class="lg:flex lg:space-x-2 px-2 lg:p-0 mt-10 mb-10">
-          <div class="w-full lg:w-2/3 rounded-3xl p-10">
+  <div class="bg-slate-50">
+    <div class="mx-auto max-w-360 px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pb-24">
+      <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
+        <main class="min-w-0">
+          <div class="space-y-5">
             {% for article in news %}
-              {% widthratio forloop.counter 1 100 as duree %}
-              <a class="group rounded w-full lg:flex mb-10" href="{% pageurl article %}" data-reveal="bounce-down" data-reveal-delay="{{ duree }}">
-                {% picture article.cover_image width-500 class='w-full h-48 lg:w-58 max-w-98 flex-none rounded-2xl overflow-hidden object-cover' %}
-                <div class="bg-white px-4 flex flex-col justify-between leading-normal">
-                  <div>
-                    <div class="relative inline-block mt-3 md:mt-0 text-gray-700 font-bold text-2xl mb-2 after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-full after:bg-cash after:origin-left after:scale-x-0 after:transition-transform after:duration-300 after:ease-out group-hover:after:scale-x-100">{{ article.title }}.</div>
-                    <p class="text-gray-700 text-base">{{ article.subtitle }}</p>
+              <article data-reveal="fade-up" data-reveal-trigger="load">
+                <a href="{% pageurl article %}"
+                   class="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300
+                          hover:-translate-y-0.5   hover:shadow-xl hover:shadow-cash/10 sm:flex-row">
+                  <div class="relative aspect-16/10 shrink-0 overflow-hidden bg-slate-100 sm:aspect-auto sm:min-h-48 sm:w-60 md:w-72 xl:w-80">
+                    {% picture article.cover_image width-600 class='absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105' %}
+                    {% if article.category %}
+                      <span class="absolute start-3 top-3 rounded-full bg-cash px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow">
+                        {{ article.category.name }}
+                      </span>
+                    {% endif %}
                   </div>
-                  <div class="flex mt-3">
+                  <div class="flex min-w-0 flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
                     <div>
-                      <p class="text-gray-600 text-xs">{{ article.date }}</p>
+                      <h2 class="text-lg font-bold leading-snug text-gray-900 sm:text-xl">
+                        <span class="relative inline bg-linear-to-r from-cash to-cash bg-size-[0%_2px] bg-bottom-left bg-no-repeat pb-0.5 transition-[background-size] duration-300 ease-out group-hover:bg-size-[100%_2px] rtl:bg-bottom-right">{{ article.title }}</span>
+                      </h2>
+                      {% if article.subtitle %}
+                        <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600 sm:text-base">{{ article.subtitle }}</p>
+                      {% endif %}
+                    </div>
+                    <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                      <time class="flex items-center gap-1.5 text-xs font-medium text-slate-500" datetime="{{ article.date|date:'Y-m-d' }}">
+                        <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M8 7V3m8 4V3M5 11h14M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z" />
+                        </svg>
+                        {{ article.date|date:"j F Y" }}
+                      </time>
+                      <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-cash">
+                        {% trans "Lire la suite" %}
+                        <svg class="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M5 12h14m0 0-6-6m6 6-6 6" />
+                        </svg>
+                      </span>
                     </div>
                   </div>
-                </div>
-              </a>
-              {%if not forloop.last%}
-              <hr class="py-3 text-slate-200" />
-              {%endif%}
+                </a>
+              </article>
             {% empty %}
-              <div class="border min-w-200 max-w-full rounded-3xl p-5 border-neutral-200 flex flex-col items-center justify-center text-center">
-                <div class="text-cash mb-4 flex justify-center">
-                  <svg width="24" height="24" viewBox="0 0 24 24" class="size-15 text-cash" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                    <path opacity="0.4" d="M9.75 20.5V22H6.75C5.50736 22 4.5 20.9926 4.5 19.75V9.62105C4.5 9.02455 4.73686 8.45247 5.15851 8.03055L10.5262 2.65951C10.9482 2.23725 11.5207 2 12.1177 2H17.25C18.4926 2 19.5 3.00736 19.5 4.25V9.75H18V4.25C18 3.83579 17.6642 3.5 17.25 3.5H12.248L12.2509 7.4984C12.2518 8.74166 11.2442 9.75 10.0009 9.75H6V19.75C6 20.1642 6.33579 20.5 6.75 20.5H9.75ZM10.7488 4.55876L7.05986 8.25H10.0009C10.4153 8.25 10.7512 7.91389 10.7509 7.49947L10.7488 4.55876Z" fill="currentColor" />
-                    <path d="M12.4853 12.4853C12.1924 12.7782 12.1924 13.2531 12.4853 13.546L15.5643 16.625L12.4853 19.704C12.1924 19.9969 12.1924 20.4718 12.4853 20.7647C12.7782 21.0576 13.2531 21.0576 13.546 20.7647L16.625 17.6857L19.7026 20.7633C19.9955 21.0562 20.4704 21.0562 20.7633 20.7633C21.0562 20.4704 21.0562 19.9955 20.7633 19.7026L17.6857 16.625L20.7633 13.5474C21.0562 13.2545 21.0562 12.7796 20.7633 12.4867C20.4704 12.1938 19.9955 12.1938 19.7026 12.4867L16.625 15.5643L13.546 12.4853C13.2531 12.1924 12.7782 12.1924 12.4853 12.4853Z" fill="currentColor" />
+              <div class="flex w-full flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                <span class="mb-4 flex size-16 items-center justify-center rounded-full bg-cash/10 text-cash">
+                  <svg width="24" height="24" viewBox="0 0 24 24" class="size-8" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path opacity="0.4" d="M9.75 20.5V22H6.75C5.50736 22 4.5 20.9926 4.5 19.75V9.62105C4.5 9.02455 4.73686 8.45247 5.15851 8.03055L10.5262 2.65951C10.9482 2.23725 11.5207 2 12.1177 2H17.25C18.4926 2 19.5 3.00736 19.5 4.25V9.75H18V4.25C18 3.83579 17.6642 3.5 17.25 3.5H12.248L12.2509 7.4984C12.2518 8.74166 11.2442 9.75 10.0009 9.75H6V19.75C6 20.1642 6.33579 20.5 6.75 20.5H9.75ZM10.7488 4.55876L7.05986 8.25H10.0009C10.4153 8.25 10.7512 7.91389 10.7509 7.49947L10.7488 4.55876Z" />
+                    <path d="M12.4853 12.4853C12.1924 12.7782 12.1924 13.2531 12.4853 13.546L15.5643 16.625L12.4853 19.704C12.1924 19.9969 12.1924 20.4718 12.4853 20.7647C12.7782 21.0576 13.2531 21.0576 13.546 20.7647L16.625 17.6857L19.7026 20.7633C19.9955 21.0562 20.4704 21.0562 20.7633 20.7633C21.0562 20.4704 21.0562 19.9955 20.7633 19.7026L17.6857 16.625L20.7633 13.5474C21.0562 13.2545 21.0562 12.7796 20.7633 12.4867C20.4704 12.1938 19.9955 12.1938 19.7026 12.4867L16.625 15.5643L13.546 12.4853C13.2531 12.1924 12.7782 12.1924 12.4853 12.4853Z" />
                   </svg>
-                </div>
-                <p class="max-w-full mb-10 text-neutral-600 font-semibold">{{ self.empty_filter_text }}</p>
+                </span>
+                <p class="max-w-md font-semibold text-slate-600">{{ self.empty_filter_text }}</p>
               </div>
             {% endfor %}
-            {% for block in self.pagination_options %}
-              {% if news.paginator.num_pages > 1 %}
-                <div class="flex items-center justify-between w-full h-16 px-3 border-t border-neutral-200">
-                  <p class="pl-2 text-sm text-gray-700">
-                    {% with parts=block.value.showing_pages_text|split_pages %}
-                      {{ parts.0 }} <span class="font-medium">{{ news.number }}</span> {{ parts.1 }} <span class="font-medium">{{ news.paginator.num_pages }}</span> {{ parts.2 }}
-                    {% endwith %}
-                  </p>
-                  <nav>
-                    <ul class="flex items-center text-sm leading-tight bg-white border divide-x rounded h-9 text-neutral-500 divide-neutral-200 border-neutral-200">
-                      {% if news.has_previous %}
-                        <li class="h-full">
-                          <a href="?page={{ news.previous_page_number }}" class="relative inline-flex items-center h-full px-3 ms-0 rounded-l group hover:text-neutral-900"><span>{{ block.value.previous_page }}</span></a>
-                        </li>
-                      {% endif %}
+          </div>
+          {% for block in self.pagination_options %}
+            {% if news.paginator.num_pages > 1 %}
+              <div class="mt-10 flex items-center justify-between w-full h-16 px-3 border-t border-neutral-200">
+                <p class="pl-2 text-sm text-gray-700">
+                  {% with parts=block.value.showing_pages_text|split_pages %}
+                    {{ parts.0 }} <span class="font-medium">{{ news.number }}</span> {{ parts.1 }} <span class="font-medium">{{ news.paginator.num_pages }}</span> {{ parts.2 }}
+                  {% endwith %}
+                </p>
+                <nav>
+                  <ul class="flex items-center text-sm leading-tight bg-white border divide-x rounded h-9 text-neutral-500 divide-neutral-200 border-neutral-200">
+                    {% if news.has_previous %}
+                      <li class="h-full">
+                        <a href="?page={{ news.previous_page_number }}" class="relative inline-flex items-center h-full px-3 ms-0 rounded-l group hover:text-neutral-900"><span>{{ block.value.previous_page }}</span></a>
+                      </li>
+                    {% endif %}
 
-                      {% for page_num in page_range %}
-                        {% if page_num == news.paginator.ELLIPSIS %}
-                          <li class="ellipsis">
+                    {% for page_num in page_range %}
+                      {% if page_num == news.paginator.ELLIPSIS %}
+                        <li class="ellipsis">
+                          <span>{{ page_num }}</span>
+                        </li>
+                      {% elif page_num == news.number %}
+                        <li class="hidden h-full md:block">
+                          <a href="?page={{ page_num }}" class="relative inline-flex items-center h-full px-3 text-neutral-900 group bg-gray-50">
                             <span>{{ page_num }}</span>
-                          </li>
-                        {% elif page_num == news.number %}
-                          <li class="hidden h-full md:block">
-                            <a href="?page={{ page_num }}" class="relative inline-flex items-center h-full px-3 text-neutral-900 group bg-gray-50">
-                              <span>{{ page_num }}</span>
-                              <span class="box-content absolute bottom-0 left-0 w-full h-px -mx-px translate-y-px border-l border-r bg-neutral-900 border-neutral-900"></span>
-                            </a>
-                          </li>
-                        {% else %}
-                          <li class="hidden h-full md:block">
-                            <a href="?page={{ page_num }}" class="relative inline-flex items-center h-full px-3 group hover:text-neutral-900">
-                              <span>{{ page_num }}</span>
-                              <span class="box-content absolute bottom-0 w-0 h-px -mx-px duration-200 ease-out translate-y-px border-transparent bg-neutral-900 group-hover:border-l group-hover:border-r group-hover:border-neutral-900 left-1/2 group-hover:left-0 group-hover:w-full"></span>
-                            </a>
-                          </li>
-                        {% endif %}
-                      {% endfor %}
-                      {% if news.has_next %}
-                        <li class="h-full">
-                          <a href="?page={{ news.next_page_number }}" class="relative inline-flex items-center h-full px-3 rounded-r group hover:text-neutral-900"><span>{{ block.value.next_page }}</span></a>
+                            <span class="box-content absolute bottom-0 left-0 w-full h-px -mx-px translate-y-px border-l border-r bg-neutral-900 border-neutral-900"></span>
+                          </a>
+                        </li>
+                      {% else %}
+                        <li class="hidden h-full md:block">
+                          <a href="?page={{ page_num }}" class="relative inline-flex items-center h-full px-3 group hover:text-neutral-900">
+                            <span>{{ page_num }}</span>
+                            <span class="box-content absolute bottom-0 w-0 h-px -mx-px duration-200 ease-out translate-y-px border-transparent bg-neutral-900 group-hover:border-l group-hover:border-r group-hover:border-neutral-900 left-1/2 group-hover:left-0 group-hover:w-full"></span>
+                          </a>
                         </li>
                       {% endif %}
-                    </ul>
-                  </nav>
-                </div>
-              {% endif %}
-            {% endfor %}
-          </div>
-          <div class="w-full lg:w-1/3 border border-black/10 p-10 rounded-3xl max-h-fit h-fit" data-reveal="bounce-down">
+                    {% endfor %}
+                    {% if news.has_next %}
+                      <li class="h-full">
+                        <a href="?page={{ news.next_page_number }}" class="relative inline-flex items-center h-full px-3 rounded-r group hover:text-neutral-900"><span>{{ block.value.next_page }}</span></a>
+                      </li>
+                    {% endif %}
+                  </ul>
+                </nav>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </main>
+        <aside class="lg:sticky lg:top-30" data-reveal="fade-up">
+          <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:p-8">
             {% for section in self.sidebar_sections %}
-              {% include_block section %}
-              <hr class="my-3 text-black/20" />
+              <div class="border-b border-slate-100 py-5 first:pt-0 last:border-0 last:pb-0">
+                {% include_block section %}
+              </div>
             {% endfor %}
           </div>
-        </div>
+        </aside>
+
       </div>
-    </main>
+    </div>
   </div>
 {% endblock %}
-{% endspaceless %}
+
 {% block extra_js %}
   <script defer src="{% static 'js/htmx.min.js' %}"></script>
 {% endblock %}
