@@ -5,13 +5,13 @@ from wagtail.models import Page,TranslatableMixin
 from wagtail.fields import RichTextField
 from .blocks import *
 
-from wagtail.admin.panels import (FieldPanel)
+from wagtail.admin.panels import FieldPanel,MultiFieldPanel,PageChooserPanel
 from wagtail_localize.fields import SynchronizedField
 from modelcluster.models import ClusterableModel
 from django.utils.text import slugify
 from wagtail_localize.fields import TranslatableField, SynchronizedField
 from wagtail.fields import StreamField
-
+from wagtail.search import index
 
 
 @register_snippet
@@ -48,55 +48,104 @@ class ProductsPage(Page):
         ]
     
 class ProductDetail(Page):
-        subtitle =models.CharField(max_length=200,blank=True)
-        button_text =models.CharField(max_length=100,null=True,blank=True)
-        button_link =models.ForeignKey(
-                        'wagtailcore.Page',
-                        null=True,
-                        blank=True,
-                        on_delete=models.SET_NULL,
-                        related_name='+',
-                                        )
-        cover_image = models.ForeignKey(
-        'wagtailimages.Image',
+    subtitle = models.CharField(max_length=200, blank=True)
+    category = models.ForeignKey(
+        "products.ProductCategory",
+        related_name="products",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+    )
+    cover_image = models.ForeignKey(
+        "wagtailimages.Image",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
-        related_name='+'
-    )        
-        category = models.ForeignKey('products.ProductCategory',related_name= 'product_pategory', null=True,blank=True,on_delete=models.PROTECT)
-        description = RichTextField(null=True,blank=True)
-        garanties = RichTextField(null=True,blank=True)
-        content_panels = Page.content_panels + [
-            FieldPanel("subtitle"),
-            FieldPanel("category"),
-            FieldPanel("button_text"),
-            FieldPanel("button_link"),
-            FieldPanel("cover_image"),
-            FieldPanel("description"),
-            FieldPanel("garanties"),
-        ]
-        def get_context(self, request):
-            context = super().get_context(request)
-            parent_page = self.get_parent()
-            if not self.category:
-                queryset = ProductDetail.objects.none()
-            else:
-                queryset = ( ProductDetail.objects.child_of(parent_page)
-                    .filter(category=self.category)   
-                    .live()
-                    .public()
-                    .not_page(self)
-                    .distinct()
-                )
-            sorted_posts  = sorted(
-                    list(queryset), 
-                    key=lambda x: x.id , 
-                    reverse=True
-                )
-            context['related_products'] = sorted_posts[:3]
-            return context
-        
+        related_name="+",
+    )
+
+    # Call-to-action
+    button_text = models.CharField(max_length=100, blank=True)
+    button_link = models.ForeignKey(
+        "wagtailcore.Page",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
+    
+    description = RichTextField(blank=True)
+    description_title = models.CharField(
+        max_length=150,
+        blank=True,
+        verbose_name=("Titre de l'encadré description"),
+        help_text=("Optionnel. Par défaut : Description / Description / الوصف."),
+        default=("Description")
+    )
+    garanties_title = models.CharField(
+        max_length=150,
+        blank=True,
+        verbose_name=("Titre de l'encadré garanties"),
+        help_text=("Optionnel. Par défaut : Garanties / Warranties / الضمانات."),
+        default=("Garanties")
+    )
+    garanties = RichTextField(blank=True)
+    
+    search_fields = Page.search_fields + [
+        index.SearchField("subtitle"),
+        index.SearchField("description"),
+        index.SearchField("garanties"),
+    ]
+
+    content_panels = Page.content_panels + [
+        MultiFieldPanel(
+            [
+                FieldPanel("subtitle"),
+                FieldPanel("category"),
+                FieldPanel("cover_image"),
+            ],
+            heading=("Informations générales"),
+        ),
+        MultiFieldPanel(
+            [
+                FieldPanel("button_text"),
+                PageChooserPanel("button_link"),
+            ],
+            heading=("Bouton d'action (CTA)"),
+        ),
+        MultiFieldPanel(
+            [
+                FieldPanel("description_title"),
+                FieldPanel("description"),
+                FieldPanel("garanties_title"),
+                FieldPanel("garanties"),
+            ],
+            heading=("Contenu détaillé & Garanties"),
+        ),
+    ]
+
+    subpage_types = []
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        parent_page = self.get_parent()
+
+        if self.category and parent_page:
+            related_qs = (
+                ProductDetail.objects.child_of(parent_page)
+                .filter(category=self.category)
+                .live()
+                .public()
+                .not_page(self)
+                .select_related("cover_image", "category")
+                .order_by("-first_published_at", "-id")[:3]
+            )
+        else:
+            related_qs = ProductDetail.objects.none()
+
+        context["related_products"] = related_qs
+        return context        
     
     
 

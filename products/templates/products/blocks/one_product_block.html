@@ -1,34 +1,48 @@
-{% load static %}
-{% load navigation_tags wagtailcore_tags %}
-{% load wagtailimages_tags %}
-<section class="mt-6 max-w-400 mx-auto">
-  <div class="max-w-full mx-auto lg:max-w-full my-5">
-    <div class="space-y-8">
-      {% for product in self.products %}
-        {% if forloop.counter0|divisibleby:2 %}
-          <div class="flex flex-col items-center gap-8  p-4  lg:flex-row lg:gap-12" data-reveal="blur-right">
-            <div class="w-full aspect-16/12 h-80 rounded-3xl overflow-hidden  shadow-2xl">
-            {% picture product.image format-{avif} original alt="Competitive Market" class="object-cover  rounded-3xl w-full h-full " %}
-            </div>
-            <div class="pb-4 lg:pb-0 lg:pr-8 w-full">
-              <h3 class="text-slate-900 md:text-2xl text-xl font-semibold mb-4 ">{{ product.title }}</h3>
-             {%if product.text%} <p class="text-base text-slate-600 leading-relaxed ">{{ product.text }}</p>{%endif%}
-              <a href="{% pageurl  product.linked_page %}" target="_blank" class="inline-block mt-8 py-2.5 px-4 text-sm rounded-2xl font-semibold text-white bg-cash hover:bg-cash-800 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cash-500">{{ product.button_text }}</a>
+{% load static navigation_tags wagtailcore_tags wagtailimages_tags %}
+
+<section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  <div class="space-y-8 sm:space-y-12">
+    {% for product in self.products %}
+      {% cycle 'even' 'odd' as row_side silent %}
+      <article class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs transition-shadow hover:shadow-md sm:p-8 lg:p-10"
+               data-reveal="{% if row_side == 'even' %}blur-right{% else %}blur-left{% endif %}">
+        <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div class="lg:col-span-6 {% if row_side == 'odd' %}lg:order-2{% endif %}">
+            <div class="aspect-16/11 w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-lg">
+              {% if product.image %}
+                {% picture product.image format-{avif} width-800 alt=product.title class="size-full object-cover transition-transform duration-500 hover:scale-103" %}
+              {% endif %}
             </div>
           </div>
-        {% else %}
-          <div class="flex flex-col items-center gap-8  p-4  lg:flex-row lg:gap-12" data-reveal="blur-left">
-            <div class="pb-4 lg:pb-0 lg:pl-8 w-full">
-              <h2 class="text-slate-900 md:text-2xl text-xl  font-semibold mb-4 ">{{ product.title }}</h2>
-              <p class="text-base text-slate-600 leading-relaxed ">{{ product.text }}</p>
-              <a href="{% pageurl  product.linked_page %}" target="_blank" class="inline-block mt-8 py-2.5 px-4 text-sm rounded-2xl font-semibold text-white bg-cash hover:bg-cash-800 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cash-500">{{ product.button_text }}</a>
-            </div>
-            <div class="w-full aspect-16/12 h-80 max-lg:-order-1 rounded-3xl overflow-hidden  shadow-2xl">
-               {% picture product.image format-{avif} width-400 alt="Competitive Market" class="object-cover w-full h-full rounded-3xl" %}
-            </div>
+
+          <div class="lg:col-span-6 {% if row_side == 'odd' %}lg:order-1 lg:pe-4{% else %}lg:ps-4{% endif %}">
+            <h2 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              {{ product.title }}
+            </h2>
+
+            {% if product.text %}
+              <p class="mt-4 text-base leading-relaxed text-slate-600">
+                {{ product.text }}
+              </p>
+            {% endif %}
+
+            {% if product.linked_page and product.button_text %}
+              <div class="mt-7">
+                <a href="{% pageurl product.linked_page %}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="group inline-flex items-center gap-2.5 rounded-2xl bg-cash px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-cash/20 transition-all hover:bg-cash-800 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-cash-500">
+                  <span>{{ product.button_text }}</span>
+                  <svg class="size-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
+                  </svg>
+                </a>
+              </div>
+            {% endif %}
           </div>
-        {% endif %}
-      {% endfor %}
-    </div>
+
+        </div>
+      </article>
+    {% endfor %}
   </div>
 </section>
