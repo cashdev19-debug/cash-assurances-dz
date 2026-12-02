@@ -234,7 +234,7 @@
             else goPrev();
         }
     }
-    function init() {
+    function init() {   
         buildProgressBar();
         renderSlide(0, false);
         setTimeout(startAutoAdvance, 400);

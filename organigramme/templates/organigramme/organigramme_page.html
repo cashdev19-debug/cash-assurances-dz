@@ -1,17 +1,12 @@
 {% extends 'base.html' %}
 {% load static wagtailcore_tags navigation_tags i18n compress %}
 {% block content %}
-  <section class="relative isolate overflow-hidden bg-gray-100">
-    <div class="absolute inset-x-0 top-0 -z-10 h-px bg-white"></div>
-    <div class="mx-auto max-w-3xl px-6 py-12 text-center md:py-16">
-      <h1 class="text-3xl font-bold tracking-tight text-slate-900 md:text-5xl" data-reveal="fade-up">{{ self.title }}</h1>
-    </div>
-  </section>
-  <div class="bg-slate-50 text-slate-800">
+{% include "includes/page_header_title.html" %}
+  <div class="bg-white text-slate-800">
     {% with niveau_0=self.grouped_blocks.niveau_0 niveau_1=self.grouped_blocks.niveau_1 niveau_2=self.grouped_blocks.niveau_2 %}
       <main class="mx-auto flex w-full max-w-7xl flex-col items-center px-4 pb-20 pt-6 sm:px-6 lg:px-8">
         {% for niveau in niveau_0 %}
-          <div class="relative z-10 w-full max-w-md overflow-hidden rounded-3xl bg-cash p-6 text-center text-white shadow-xl shadow-cash/20 ring-1 ring-white/15 sm:p-7"
+          <div class="relative z-10 w-full max-w-md overflow-hidden rounded-3xl bg-cash p-6 text-center text-white shadow-xl shadow-slate-100  ring-1 ring-white  sm:p-7"
                data-reveal="zoom-in">
             <span class="relative mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
               <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -23,7 +18,7 @@
               <p class="relative mt-1.5 text-sm leading-relaxed text-white/85">{{ niveau.value.subtitle }}</p>
             {% endif %}
           </div>
-          {% if not forloop.last %}<span class="block h-6 w-px bg-slate-300" aria-hidden="true"></span>{% endif %}
+          {% if not forloop.last %}<span class="block h-6 w-px bg-slate-500" aria-hidden="true"></span>{% endif %}
         {% endfor %}
         {% if niveau_0 and niveau_1 %}<span class="block h-8 w-px bg-slate-300" aria-hidden="true"></span>{% endif %}
         {% if niveau_1 %}

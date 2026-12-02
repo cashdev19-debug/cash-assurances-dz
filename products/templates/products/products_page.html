@@ -2,20 +2,8 @@
 {% load static wagtailcore_tags wagtailimages_tags navigation_tags i18n %}
 
 {% block content %}
-  <section class="relative isolate overflow-hidden  bg-gray-100">
-    <div class="mx-auto max-w-4xl px-4 py-12 text-center sm:px-6 md:py-16">
-      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl md:text-5xl" data-reveal="fade-up">
-        {{ self.title }}
-      </h1>
-      <span class="mx-auto mt-4 block h-1 w-14 rounded-full bg-cash" data-reveal="zoom-in" data-reveal-delay="120"></span>
-      {% if self.subtitle %}
-        <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 md:text-lg" data-reveal="fade-up" data-reveal-delay="180">
-          {{ self.subtitle }}
-        </p>
-      {% endif %}
-    </div>
-  </section>
-  <div class="bg-slate-50/70 py-8 sm:py-12">
+{% include "includes/page_header_title.html" %}
+<div class=" py-8 sm:py-12">
     <div class="space-y-12 sm:space-y-16">
       {% for oneSlide in page.sections %}
         {% include_block oneSlide %}
