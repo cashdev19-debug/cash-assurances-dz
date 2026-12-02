@@ -6,19 +6,10 @@
 
 {% block extra_css %}
 <link rel="stylesheet" type="text/css" href="{%static 'css/faq.css'%}">
-
 {% endblock %}
 
 {% block content %}
-  <style>
-
-  </style>
-  <section>
-    <div class="max-w-full p-10 mx-auto text-center bg-gray-100">
-      <h2 class="text-black text-3xl font-bold mb-6 md:text-4xl">{{ self.title }}</h2>
-      <p class="text-slate-600 text-base leading-relaxed ">{{ self.subtitle }}</p>
-    </div>
-    <section>
+  {% include 'includes/page_header_title_old.html' %}
       <div class="max-w-7xl w-full mx-auto rounded-3xl overflow-hidden p-5 md:p-8 transition-all">
         <div class="items-center gap-3 border-b border-cash/20 pb-4 mb-6">
           <div class="flex flex-nowrap overflow-x-auto gap-2 pb-2 scrollbar-thin mt-6 mx-auto max-w-fit [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-track]:bg-[#f0eeeb] [&::-webkit-scrollbar-track]:rounded-xl [&::-webkit-scrollbar-thumb]:bg-cash [&::-webkit-scrollbar-thumb]:rounded-xl" id="tabContainer">

@@ -2,19 +2,7 @@
 {% load static compress%}
 {% load wagtailcore_tags wagtailimages_tags navigation_tags i18n %}
 {% block content %}
-  <section id="top" class="relative isolate overflow-hidden bg-gray-100">
-    <div class="absolute inset-x-0 top-0 -z-10 h-px "></div>
-    <div class="mx-auto max-w-4xl px-6 py-14 text-center md:py-20">
-      <h1 class="text-3xl font-bold tracking-tight text-gray-900 md:text-5xl" data-reveal="fade-up">
-        {{ self.title }}
-      </h1>
-      {% if self.subtitle %}
-        <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 md:text-lg" data-reveal="fade-up" data-reveal-delay="250">
-          {{ self.subtitle }}
-        </p>
-      {% endif %}
-    </div>
-  </section>
+    {% include 'includes/page_header_title_old.html' %}
   <div class="sticky top-26 z-20 border-b border-gray-200 bg-white/90 backdrop-blur lg:hidden">
     <nav aria-label="Table of contents" class="no-scrollbar flex gap-2 overflow-x-auto px-4 py-3" data-toc-mobile>
       {% for link in self.text %} 
