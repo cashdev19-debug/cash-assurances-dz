@@ -26,6 +26,17 @@
     let progressInterval = null;
     let touchStartX = 0;
     let touchEndX = 0;
+
+    function isRTL() {
+        const target = wrapper || document.documentElement;
+        const dir =
+            (wrapper && wrapper.closest('[dir]')?.getAttribute('dir')) ||
+            getComputedStyle(target).direction ||
+            document.documentElement.dir ||
+            document.body.dir;
+        return String(dir).toLowerCase() === 'rtl';
+    }
+
     function getSlide(index) {
         return slides[index % slides.length];
     }
@@ -194,7 +205,7 @@
 
     function handleTouchStart(e) {
         touchStartX = e.touches[0].clientX;
-        touchEndX = touchStartX; 
+        touchEndX = touchStartX;
     }
 
     function handleTouchMove(e) {
@@ -204,19 +215,23 @@
     function handleTouchEnd() {
         const diff = touchStartX - touchEndX;
         if (Math.abs(diff) > 60) {
-            if (diff > 0) goNext();
+            const forward = isRTL() ? diff < 0 : diff > 0;
+            if (forward) goNext();
             else goPrev();
         }
     }
 
     function handleKeydown(e) {
+        const rtl = isRTL();
         if (e.key === 'ArrowRight') {
             e.preventDefault();
-            goNext();
+            if (rtl) goPrev();
+            else goNext();
         }
         if (e.key === 'ArrowLeft') {
             e.preventDefault();
-            goPrev();
+            if (rtl) goNext();
+            else goPrev();
         }
     }
     function init() {
