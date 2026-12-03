@@ -2,7 +2,6 @@
 {% get_current_language as lang %}
 
 {% with nav_url='' nav_title='' %}
-  {# --- Compute the URL once (no stray whitespace inside href) --- #}
   {% if self.link_page_fr %}
     {% if lang == 'fr' %}{% pageurl self.link_page_fr as nav_url %}
     {% elif lang == 'en' %}{% pageurl self.link_page_en as nav_url %}

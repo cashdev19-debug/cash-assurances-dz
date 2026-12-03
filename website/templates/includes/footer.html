@@ -35,21 +35,38 @@
       </h2>
 
       {% for link in linkblock.value.links %}
-        {% comment %} Pick localized page, document, or external URL with fallback to FR {% endcomment %}
-        {% if lang == 'en' %}
-          {% with page_obj=link.value.link_page_en|default:link.value.link_page_fr doc_obj=link.value.link_document_en|default:link.value.link_document_fr label=link.value.title_en|default:link.value.title_fr %}
-            {% include "partials/footer_link_item.html" with page_obj=page_obj doc_obj=doc_obj label=label url_val=link.value.link_url only %}
-          {% endwith %}
-        {% elif lang == 'ar' %}
-          {% with page_obj=link.value.link_page_ar|default:link.value.link_page_fr doc_obj=link.value.link_document_ar|default:link.value.link_document_fr label=link.value.title_ar|default:link.value.title_fr %}
-            {% include "partials/footer_link_item.html" with page_obj=page_obj doc_obj=doc_obj label=label url_val=link.value.link_url only %}
-          {% endwith %}
-        {% else %}
-          {% with page_obj=link.value.link_page_fr doc_obj=link.value.link_document_fr label=link.value.title_fr %}
-            {% include "partials/footer_link_item.html" with page_obj=page_obj doc_obj=doc_obj label=label url_val=link.value.link_url only %}
-          {% endwith %}
-        {% endif %}
-      {% endfor %}
+  {% if lang == 'en' %}
+    {% with page_obj=link.value.link_page_en|default:link.value.link_page_fr doc_obj=link.value.link_document_en|default:link.value.link_document_fr label=link.value.title_en|default:link.value.title_fr %}
+      {% if page_obj %}
+        <a class="link link-hover" href="{% pageurl page_obj %}">{{ label }}</a>
+      {% elif doc_obj %}
+        <a class="link link-hover" href="{{ doc_obj.url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>
+      {% elif link.value.link_url %}
+        <a class="link link-hover" href="{{ link.value.link_url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>
+      {% endif %}
+    {% endwith %}
+  {% elif lang == 'ar' %}
+    {% with page_obj=link.value.link_page_ar|default:link.value.link_page_fr doc_obj=link.value.link_document_ar|default:link.value.link_document_fr label=link.value.title_ar|default:link.value.title_fr %}
+      {% if page_obj %}
+        <a class="link link-hover" href="{% pageurl page_obj %}">{{ label }}</a>
+      {% elif doc_obj %}
+        <a class="link link-hover" href="{{ doc_obj.url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>
+      {% elif link.value.link_url %}
+        <a class="link link-hover" href="{{ link.value.link_url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>
+      {% endif %}
+    {% endwith %}
+  {% else %}
+    {% with page_obj=link.value.link_page_fr doc_obj=link.value.link_document_fr label=link.value.title_fr %}
+      {% if page_obj %}
+        <a class="link link-hover" href="{% pageurl page_obj %}">{{ label }}</a>
+      {% elif doc_obj %}
+        <a class="link link-hover" href="{{ doc_obj.url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>
+      {% elif link.value.link_url %}
+        <a class="link link-hover" href="{{ link.value.link_url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>
+      {% endif %}
+    {% endwith %}
+  {% endif %}
+{% endfor %}
     </nav>
   {% endfor %}
 </footer>

@@ -1,8 +1,0 @@
-{% load wagtailcore_tags %}
-{% if page_obj %}
-  <a class="link link-hover" href="{% pageurl page_obj %}">{{ label }}</a>
-{% elif doc_obj %}
-  <a class="link link-hover" href="{{ doc_obj.url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>
-{% elif url_val %}
-  <a class="link link-hover" href="{{ url_val }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>
-{% endif %}
