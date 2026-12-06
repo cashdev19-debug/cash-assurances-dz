@@ -31,6 +31,7 @@
   </head>
   <body class="{% block body_class %}{% endblock %}">
     {%comment%}{% wagtailuserbar %}{%endcomment%}
+{% include 'includes/preloader.html' %}
 {% include 'includes/header.html' %}
 {% if request.session.has_consented_terms is None and settings.base.loi_18_07_consentement.active %}
 <div id="consent-modal" class="fixed bottom-0 inset-x-0  z-60 ">
@@ -138,6 +139,7 @@
 {% include 'includes/copyright_footer.html' %}
   {% include "chatbot/widget.html" %}
 <script  src="{% static 'js/reveal.js' %}"></script>     
+
 {% compress js %}
 <script defer src="{%static 'js/intersect.js'%}"></script>
 <script defer src="{%static 'js/alpine/alpine.js'%}"></script>

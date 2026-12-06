@@ -2,10 +2,10 @@
 
 @plugin "daisyui" {
   themes: light --default;
-};
-@tailwindcss/typography
+}
 
-@custom-variant dark (&:where(.dark, .dark *));
+;
+@tailwindcss/typography @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   [x-cloak] {
@@ -34,6 +34,7 @@
   font-weight: 200;
   font-style: normal;
 }
+
 @font-face {
   font-family: 'Montserrat';
   src: url('../../fonts/montserrat/Montserrat-ExtraLightItalic.woff2') format('woff2');
@@ -48,6 +49,7 @@
   font-weight: 300;
   font-style: normal;
 }
+
 @font-face {
   font-family: 'Montserrat';
   src: url('../../fonts/montserrat/Montserrat-LightItalic.woff2') format('woff2');
@@ -62,6 +64,7 @@
   font-weight: 400;
   font-style: normal;
 }
+
 @font-face {
   font-family: 'Montserrat';
   src: url('../../fonts/montserrat/Montserrat-Italic.woff2') format('woff2');
@@ -76,6 +79,7 @@
   font-weight: 500;
   font-style: normal;
 }
+
 @font-face {
   font-family: 'Montserrat';
   src: url('../../fonts/montserrat/Montserrat-MediumItalic.woff2') format('woff2');
@@ -90,6 +94,7 @@
   font-weight: 600;
   font-style: normal;
 }
+
 @font-face {
   font-family: 'Montserrat';
   src: url('../../fonts/montserrat/Montserrat-SemiBoldItalic.woff2') format('woff2');
@@ -104,6 +109,7 @@
   font-weight: 700;
   font-style: normal;
 }
+
 @font-face {
   font-family: 'Montserrat';
   src: url('../../fonts/montserrat/Montserrat-BoldItalic.woff2') format('woff2');
@@ -118,6 +124,7 @@
   font-weight: 800;
   font-style: normal;
 }
+
 @font-face {
   font-family: 'Montserrat';
   src: url('../../fonts/montserrat/Montserrat-ExtraBoldItalic.woff2') format('woff2');
@@ -132,6 +139,7 @@
   font-weight: 900;
   font-style: normal;
 }
+
 @font-face {
   font-family: 'Montserrat';
   src: url('../../fonts/montserrat/Montserrat-BlackItalic.woff2') format('woff2');
@@ -143,7 +151,7 @@
 
 
 @theme {
-    --color-cash: oklch(0.496 0.1915 28.15);
+  --color-cash: oklch(0.496 0.1915 28.15);
   --color-cash-50: oklch(99% 0.005 28.15);
   --color-cash-100: oklch(95.23% 0.024 28.15);
   --color-cash-200: oklch(89.5% 0.056 28.15);
@@ -169,10 +177,85 @@
   --color-slate: #5B6478;
 
 
+  --animate-lg-draw: lg-draw 1.8s ease-in-out infinite;
+  --animate-lg-text: lg-text 1.8s ease-in-out infinite;
+  --animate-lg-bar: lg-bar 1.2s ease-in-out infinite;
+  --animate-lg-bar-rtl: lg-bar-rtl 1.2s ease-in-out infinite;
+
   --font-montserrat: "Montserrat", sans-serif;
   --grid-template-columns-fill-full: repeat(auto-fill, minmax(300px, 1fr));
-  
-  
+
+
+  @keyframes lg-draw {
+    0% {
+      stroke-dashoffset: 1;
+      fill-opacity: 0;
+      opacity: 1;
+    }
+
+    42% {
+      stroke-dashoffset: 0;
+      fill-opacity: 0;
+      opacity: 1;
+    }
+
+    60% {
+      stroke-dashoffset: 0;
+      fill-opacity: 1;
+      opacity: 1;
+    }
+
+    88% {
+      stroke-dashoffset: 0;
+      fill-opacity: 1;
+      opacity: 1;
+    }
+
+    100% {
+      stroke-dashoffset: 0;
+      fill-opacity: 1;
+      opacity: 0;
+    }
+  }
+
+  @keyframes lg-text {
+
+    0%,
+    45% {
+      opacity: 0;
+    }
+
+    62%,
+    88% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+
+  @keyframes lg-bar {
+    0% {
+      transform: translateX(-100%);
+    }
+
+    100% {
+      transform: translateX(250%);
+    }
+  }
+
+  @keyframes lg-bar-rtl {
+    0% {
+      transform: translateX(100%);
+    }
+
+    100% {
+      transform: translateX(-250%);
+    }
+  }
+
   @keyframes scroll {
     0% {
       transform: translateX(0);
@@ -182,7 +265,7 @@
       transform: translateX(-50%);
     }
   }
-  
+
   @keyframes scroll_ar {
     0% {
       transform: translateX(0);
@@ -194,65 +277,72 @@
   }
 
   @keyframes float-y {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-0.8cqw);
-        }
-      }
+
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-0.8cqw);
+    }
+  }
+
   @keyframes pulse-ring {
-        0%,
-        100% {
-          opacity: 0.35;
-          transform: scale(1);
-        }
-        50% {
-          opacity: 0;
-          transform: scale(1.06);
-        }
-      }
-  
+
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+  }
+
 }
 
-  @supports (animation-timeline: view()) {
-      .timeline-track {
-        view-timeline-name: --timeline-track;
-        view-timeline-axis: block;
-      }
+@supports (animation-timeline: view()) {
+  .timeline-track {
+    view-timeline-name: --timeline-track;
+    view-timeline-axis: block;
+  }
 
-      .timeline-fill {
-        height: 100%;
-        transform-origin: top;
-        transform: scaleY(0);
-        opacity: 0;
-        animation: fill-line linear both;
-        animation-timeline: --timeline-track;
-        animation-range: entry 0% cover 60%;
-      }
+  .timeline-fill {
+    height: 100%;
+    transform-origin: top;
+    transform: scaleY(0);
+    opacity: 0;
+    animation: fill-line linear both;
+    animation-timeline: --timeline-track;
+    animation-range: entry 0% cover 60%;
+  }
 
-      @keyframes fill-line {
-        0% {
-          transform: scaleY(0);
-          opacity: 0;
-        }
-        15% {
-          opacity: 1;
-        }
-        100% {
-          transform: scaleY(1);
-          opacity: 1;
-        }
-      }
+  @keyframes fill-line {
+    0% {
+      transform: scaleY(0);
+      opacity: 0;
     }
 
-    @supports not (animation-timeline: view()) {
-      .timeline-fill {
-        height: 100%;
-        opacity: 1;
-      }
+    15% {
+      opacity: 1;
     }
+
+    100% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  .timeline-fill {
+    height: 100%;
+    opacity: 1;
+  }
+}
 
 
 /**
