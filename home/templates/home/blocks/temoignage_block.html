@@ -10,66 +10,79 @@
     <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight">{{self.subtitle}}</h2>
   </div>
   <div class="mask-x-from-92% max-md:mask-x-from-96% overflow-hidden mb-5 p-5">
-    <div class="flex w-max {%if lang == 'ar' %}animate-scroll-arabic{%else%}animate-scroll{%endif%}   hover:[animation-play-state:paused]" id="row1">   
-      {% for temoignage in self.temoignage %}
-      <a href="{{temoignage.link}}" target="_blank">  
-      <div data-reveal="zoom-in-left" data-reveal-duration="1500" class="shrink-0 w-72 sm:w-80 lg:w-96 mx-3 bg-white rounded-2xl p-6 border border-gray-100 hover:shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-shadow duration-300 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex">
-              {% autoescape off %}
-                {% print_multiple '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>'|safe temoignage.rating %}
-              {% endautoescape %}
-            </div>
-            <span class="text-xs text-gray-400 flex items-center gap-1">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-300">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-              {{ temoignage.date }}
-            </span>
-          </div> 
-          <p class="text-gray-700 text-sm sm:text-base leading-relaxed mb-5 flex-1">" {{temoignage.text|striptags }} "</p>
-          <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
-            {% image temoignage.image width-100 class='w-11 h-11 rounded-full object-cover ring-2 ring-indigo-100' alt='Client' loading='lazy' %}
-            <div>
-              <p class="text-sm font-semibold text-gray-900">{{ temoignage.nom }}</p>
-              <p class="text-xs text-gray-400">{{ temoignage.agence }}</p>
-            </div>
-          </div>
+    <div class="flex w-max {%if lang == 'ar' %}animate-scroll-arabic{%else%}animate-scroll{%endif%}   hover:[animation-play-state:paused]" id="row1">
+      {% for pass in "12" %}
+        <div
+          class="flex shrink-0 items-stretch"
+          {% if forloop.counter == 2 %}aria-hidden="true"{% endif %}
+        >
+          {% for temoignage in self.temoignage %}
+            {% if temoignage.link %}
+              <a
+                href="{{temoignage.link}}"
+                target="_blank"
+                {% if forloop.parentloop.counter == 1 %}data-reveal="zoom-in-left" data-reveal-duration="1500"{% endif %}
+                {% if forloop.parentloop.counter == 2 %}tabindex="-1"{% endif %}
+                class="group relative mx-3 flex w-72 shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 text-start shadow-2xs transition-all duration-200 before:absolute before:inset-x-0 before:top-0 before:h-1 before:origin-start before:scale-x-0 before:bg-cash before:transition-transform before:duration-200 hover:-translate-y-1 hover:border-cash/35 hover:shadow-lg hover:before:scale-x-100 sm:w-80 lg:w-96 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cash"
+              >
+            {% else %}
+              <div
+                {% if forloop.parentloop.counter == 1 %}data-reveal="zoom-in-left" data-reveal-duration="1500"{% endif %}
+                class="group relative mx-3 flex w-72 shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 text-start shadow-2xs sm:w-80 lg:w-96"
+              >
+            {% endif %}
+
+              <div class="mb-4 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-0.5 text-amber-400" aria-label="{{ temoignage.rating }} / 5">
+                  {% autoescape off %}
+                    {% print_multiple '<svg class="size-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>'|safe temoignage.rating %}
+                  {% endautoescape %}
+                </div>
+                <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-300" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  {{ temoignage.date }}
+                </span>
+              </div>
+
+              <div class="my-4 flex flex-1 items-center justify-center">
+                <blockquote class="w-full border-s-2  border-e-2 group-hover:border-cash/80  border-cash/50 px-3.5 text-center text-sm leading-relaxed text-slate-700 sm:text-base">
+                  &ldquo;{{ temoignage.text|striptags }}&rdquo;
+                </blockquote>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <div class="flex min-w-0 items-center gap-3">
+                  {% if temoignage.image %}
+                    {% image temoignage.image width-100 class="size-11 shrink-0 rounded-full object-cover ring-2 ring-slate-100" alt=temoignage.nom loading="lazy" %}
+                  {% endif %}
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold text-slate-900">{{ temoignage.nom }}</p>
+                    <p class="truncate text-xs text-slate-400">{{ temoignage.agence }}</p>
+                  </div>
+                </div>
+
+                {% if temoignage.link %}
+                  <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors group-hover:bg-cash group-hover:text-white" aria-hidden="true">
+                    <svg class="size-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14" />
+                      <path d="m12 5 7 7-7 7" />
+                    </svg>
+                  </span>
+                {% endif %}
+              </div>
+
+            {% if temoignage.link %}
+              </a>
+            {% else %}
+              </div>
+            {% endif %}
+          {% endfor %}
         </div>
-      </a>
-      {% endfor %}
-      {% for temoignage in self.temoignage %}
-      <a href="{{temoignage.link}}"target="_blank">
-        <div class="shrink-0 w-72 sm:w-80 lg:w-96 mx-3 bg-white rounded-2xl p-6 border border-gray-100 hover:shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-shadow duration-300 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex">
-              {% autoescape off %}
-                {% print_multiple '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>'|safe temoignage.rating %}
-              {% endautoescape %}
-            </div>
-            <span class="text-xs text-gray-400 flex items-center gap-1">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-300">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-              {{ temoignage.date }}
-            </span>
-          </div>
-          <p class="text-gray-700 text-sm sm:text-base leading-relaxed mb-5 flex-1">" {{temoignage.text|striptags }} "</p>
-          <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
-            {% image temoignage.image width-100 class='w-11 h-11 rounded-full object-cover ring-2 ring-indigo-100' alt='Client' loading='lazy' %}
-            <div>
-              <p class="text-sm font-semibold text-gray-900">{{ temoignage.nom }}</p>
-              <p class="text-xs text-gray-400">{{ temoignage.agence }}</p>
-            </div>
-          </div>
-        </div>
-      </a>
       {% endfor %}
     </div>
   </div>

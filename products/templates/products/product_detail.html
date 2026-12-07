@@ -5,50 +5,61 @@
 {% block extra_css %}
 {% endblock %}
 {% block content %}
-  <section class="relative isolate overflow-hidden bg-gray-100">
-    <div class="mx-auto max-w-360 px-4 py-8 sm:px-6 lg:px-10 lg:py-14">
-      <a href="{% pageurl self.get_parent %}" class="group inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition-colors ">
-        {%if LANGUAGE_CODE == 'ar'%}
-        <svg class="size-8 group-hover:text-cash transition-all ease-in-out" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M20.0014 11.9966L4 11.9966M14.0054 6L20.0014 11.9998L14.0054 18" stroke="#323544" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        {%else%}
-        <svg class="size-8 group-hover:text-cash transition-all ease-in-out" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M4 11.9966L20.0014 11.9966M9.99599 6L4 11.9998L9.99599 18" stroke="#323544" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        {%endif%}
-        {{self.get_parent}}
+  <section class="relative overflow-hidden bg-white border-b border-slate-200">
+  <div class="mx-auto max-w-360 px-4 py-10 sm:px-6 lg:px-10 lg:py-16">
+    <div class="mb-8 flex items-center justify-between border-b border-slate-100 pb-4">
+      <a href="{% pageurl self.get_parent %}"
+         class="group inline-flex items-center gap-2.5 text-sm font-semibold text-slate-600 transition-colors hover:text-cash">
+        <span class="flex size-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 transition-all duration-200 group-hover:border-cash/40 group-hover:bg-cash group-hover:text-white">
+          <svg class="size-4 transition-transform duration-200 group-hover:-translate-x-0.5 rtl:rotate-180 rtl:group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M4 11.9966L20.0014 11.9966M9.99599 6L4 11.9998L9.99599 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>{{ self.get_parent.title }}</span>
       </a>
-      <div class="mt-6 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <div class="relative order-first lg:order-last" data-reveal="zoom-out" data-reveal-distance="6rem">
-          <div class="absolute inset-0 translate-x-3 translate-y-3 rounded-3xl  rtl:-translate-x-3" aria-hidden="true"></div>
-          <div class="relative aspect-4/3 overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-900/10 ring-1 ring-black/5">
-            {% picture self.cover_image format-{avif} width-900 alt=self.title class="size-full object-cover" %}
-          </div>
+    </div>
+    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+      <div class="order-last lg:order-first lg:col-span-6" data-reveal="fade-up" data-reveal-trigger="load">
+        <div class="border-s-4 border-cash ps-5">
+          <h1 class="text-balance text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+            {{ self.title }}
+          </h1>
         </div>
-
-        <div class="lg:max-w-xl" data-reveal="fade-up">
-          <h1 class="text-balance text-3xl font-bold leading-tight tracking-tight text-gray-900 sm:text-4xl lg:text-5xl">{{ self.title }}</h1>
-          <span class="mt-5 block h-1 w-16 rounded-full bg-cash"></span>
-          {% if self.subtitle %}
-            <p class="mt-6 text-base leading-relaxed text-slate-600 sm:text-lg">{{ self.subtitle }}</p>
-          {% endif %}
-          {% if self.button_link %}
-            <a href="{% pageurl self.button_link %}" target="_blank" rel="noopener"
-               class="group mt-8 inline-flex items-center gap-2.5 rounded-xl border border-cash bg-cash px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-slate-200 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-cash ">
-              {{ self.button_text }}
+        {% if self.subtitle %}
+          <p class="mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            {{ self.subtitle }}
+          </p>
+        {% endif %}
+        {% if self.button_link %}
+          <div class="mt-8">
+            <a href="{% pageurl self.button_link %}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="group inline-flex items-center gap-3 rounded-lg bg-cash px-6 py-3.5 text-[15px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cash">
+              <span>{{ self.button_text }}</span>
+              <svg class="size-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4.16669 10H15.8334M15.8334 10L10.8334 5M15.8334 10L10.8334 15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </a>
-          {% endif %}
-        </div>
+          </div>
+        {% endif %}
+      </div>
+      <div class="order-first lg:order-last lg:col-span-6" data-reveal="zoom-out" data-reveal-distance="6rem" data-reveal-trigger="load">
+        <figure class="group relative">
+          <div class="aspect-4/3 overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-100 shadow-lg shadow-slate-900/5">
+            {% picture self.cover_image format-{avif,webp} width-900 alt=self.title class="size-full object-cover transition-transform duration-500 group-hover:scale-103" %}
+          </div>
+        </figure>
       </div>
     </div>
-  </section>
+  </div>
+</section>
   {% if self.description or self.garanties %}
     <section class="mx-auto max-w-360 px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
       <div class="grid items-start gap-10 {% if self.description and self.garanties %}lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-14{% else %}mx-auto max-w-4xl{% endif %}">
 
         {% if self.description %}
-          <div data-reveal="fade-up">
+          <div data-reveal="fade-up" data-reveal-trigger="load">
             {%if self.description_title%}
             <h2 class="mb-6 flex items-center gap-3 text-2xl font-bold text-gray-900">
               <span class="h-7 w-1.5 rounded-full bg-cash"></span>
@@ -85,7 +96,7 @@
           </div>
         {% endif %}
         {% if self.garanties %}
-          <aside class="lg:sticky lg:top-30" data-reveal="fade-left">
+          <aside class="lg:sticky lg:top-30" data-reveal="fade-left" data-reveal-trigger="load">
             <div class="overflow-hidden rounded-3xl border border-cash/25 bg-white shadow-xl shadow-slate-100">
               {%if self.garanties_title%}
               <div class="flex items-center gap-3 bg-cash px-6 py-4 text-white">
@@ -128,13 +139,13 @@
   {% if related_products|length != 0 %}
     <section class="border-t border-slate-200 bg-slate-50">
       <div class="mx-auto max-w-360 px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
-        <h2 class="mb-8 flex items-center gap-3 text-2xl font-bold text-gray-900 sm:text-3xl" data-reveal="fade-up">
+        <h2 class="mb-8 flex items-center gap-3 text-2xl font-bold text-gray-900 sm:text-3xl" data-reveal="fade-up" data-reveal-trigger="load">
           <span class="h-7 w-1.5 rounded-full bg-cash"></span>
           {% if LANGUAGE_CODE == 'fr' %}Autres produits{% elif LANGUAGE_CODE == 'en' %}Other products{% elif LANGUAGE_CODE == 'ar' %}منتجات أخرى{% endif %}
         </h2>
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {% for product in related_products %}
-            <a href="{% pageurl product %}" target="_blank" rel="noopener" data-reveal="fade-up"
+            <a href="{% pageurl product %}" target="_blank" rel="noopener" data-reveal="fade-up" data-reveal-trigger="load"
                class="group flex items-center gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-cash/40 hover:shadow-xl hover:shadow-slate-100">
               <div class="size-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:size-28">
                 {% picture product.cover_image width-400 alt=product.title class='size-full object-cover transition-transform duration-500 group-hover:scale-110' %}
