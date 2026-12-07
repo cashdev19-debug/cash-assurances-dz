@@ -28,16 +28,85 @@
                 </svg>
                 <time datetime="{{ self.date|date:'Y-m-d' }}">{{ self.date|date:"j F Y" }}</time>
               </div>
-              <button type="button" x-data="{ copied: false }"
-                      @click="if (navigator.share) { navigator.share({ title: document.title, url: location.href }).catch(() => {}) } else { navigator.clipboard.writeText(location.href); copied = true; setTimeout(() => copied = false, 2000) }"
-                      class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-slate-600 transition-colors hover:border-cash/40 hover:text-cash">
-                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
-                  <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
-                </svg>
-                <span x-show="!copied">{% trans "Partager" %}</span>
-                <span x-show="copied" x-cloak>{% trans "Lien copié" %}</span>
-              </button>
+      <button
+  type="button"
+  x-data="{
+    copied: false,
+    async copyLink() {
+      const url = window.location.href;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const input = document.createElement('textarea');
+          input.value = url;
+          input.setAttribute('readonly', '');
+          input.style.position = 'fixed';
+          input.style.opacity = '0';
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand('copy');
+          document.body.removeChild(input);
+        }
+        this.copied = true;
+        setTimeout(() => { this.copied = false; }, 2000);
+      } catch (err) {
+        console.warn('Copy failed:', err);
+      }
+    },
+    handleShare() {
+      if (navigator.share) {
+        navigator.share({ title: document.title, url: window.location.href }).catch(() => {});
+      } else {
+        this.copyLink();
+      }
+    }
+  }"
+  @click="handleShare()"
+  :aria-label="copied ? '{% trans "Lien copié" %}' : '{% trans "Partager" %}'"
+  :class="copied
+    ? 'border-emerald-500/50 bg-emerald-50 text-emerald-600 ring-2 ring-emerald-500/20'
+    : 'border-slate-200/90 bg-white text-slate-600 shadow-xs hover:-translate-y-0.5 hover:border-cash/40 hover:bg-cash/5 hover:text-cash hover:shadow-sm active:translate-y-0 active:scale-95'"
+  class="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cash"
+>
+  <svg
+    x-show="!copied"
+    x-transition:enter="transition ease-out duration-150"
+    x-transition:enter-start="opacity-0 scale-75"
+    x-transition:enter-end="opacity-100 scale-100"
+    class="size-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+  </svg>
+
+  <svg
+    x-show="copied"
+    x-cloak
+    x-transition:enter="transition ease-out duration-150"
+    x-transition:enter-start="opacity-0 scale-75"
+    x-transition:enter-end="opacity-100 scale-100"
+    class="size-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+</button>
             </div>
           </header>
           {% if self.cover_image %}

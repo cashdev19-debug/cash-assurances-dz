@@ -4,44 +4,33 @@
 {% load i18n %}
 {% get_current_language as lang %}
 {% get_site_root as site_root %}
-{% spaceless %}
 <footer>
-  <div class="bg-cash-800/80  py-8 px-4 md:px-8">
+  <div class="bg-cash-800/80 py-8 px-4 md:px-8">
     <div class="max-w-[75%] mx-auto flex md:flex-row flex-col text-center items-center justify-between gap-6">
-      <div class="max-w-sm">
-        <h1 class="text-white  text-lg font-bold mb-4">
-          {% if lang == 'fr' %}
-            {{ settings.base.preFooter.title_fr }}
-          {% elif lang == 'en' %}
-            {{ settings.base.preFooter.title_en }}
-          {% elif lang == 'ar' %}
-            {{ settings.base.preFooter.title_ar }}
-          {% endif %}
-        </h1>
+      <div class="max-w-sm md:text-start" >
+        <h2 class="text-balance text-xl font-bold leading-snug tracking-tight text-white md:text-2xl">
+          {% if lang == 'fr' %}{{ settings.base.preFooter.title_fr }}{% elif lang == 'en' %}{{ settings.base.preFooter.title_en }}{% elif lang == 'ar' %}{{ settings.base.preFooter.title_ar }}{% endif %}
+        </h2>
       </div>
 
-      {% for btn in settings.base.preFooter.buttons %}
-        <div class="flex flex-col gap-x-5 items-center mx-auto gap-y-2">
-          <a href="{% if lang == 'fr' %}
-              {% pageurl btn.value.link_page_fr %}
-            {% elif lang == 'en' %}
-              {% pageurl btn.value.link_page_en %}
-            {% elif lang == 'ar' %}
-              {% pageurl btn.value.link_page_ar %}
-            {% endif %}" target="_blank"
-            class="rounded-2xl px-5 py-3 bg-white font-medium hover:bg-slate-200 hover:scale-102 ease-in-out transition-all cursor-pointer  text-black ">
-            {% if lang == 'fr' %}
-              {{ btn.value.title_fr }}
-            {% elif lang == 'en' %}
-              {{ btn.value.title_en }}
-            {% elif lang == 'ar' %}
-              {{ btn.value.title_ar }}
+      <div class="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center md:justify-end">
+        {% for btn in settings.base.preFooter.buttons %}
+          {% with btn_url='' %}
+            {% if lang == 'fr' and btn.value.link_page_fr %}{% pageurl btn.value.link_page_fr as btn_url %}
+            {% elif lang == 'en' and btn.value.link_page_en %}{% pageurl btn.value.link_page_en as btn_url %}
+            {% elif lang == 'ar' and btn.value.link_page_ar %}{% pageurl btn.value.link_page_ar as btn_url %}
             {% endif %}
-          </a>
-        </div>
-      {% endfor %}
+            <a href="{{ btn_url|default:'#' }}" target="_blank" rel="noopener" 
+               class="group inline-flex items-center justify-center gap-2.5 rounded-2xl bg-white px-5 py-3 font-medium text-black shadow-lg shadow-black/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+              {% if lang == 'fr' %}{{ btn.value.title_fr }}{% elif lang == 'en' %}{{ btn.value.title_en }}{% elif lang == 'ar' %}{{ btn.value.title_ar }}{% endif %}
+              <svg class="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14m0 0-6-6m6 6-6 6" />
+              </svg>
+            </a>
+          {% endwith %}
+        {% endfor %}
+      </div>
     </div>
   </div>
   <hr class="border-slate-300" />
 </footer>
-{% endspaceless %}
