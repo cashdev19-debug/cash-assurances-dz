@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "siteplan",
     "recruitment",
     "chatbot",
+    "packs",
     'base.apps.BaseConfig',
     "search",
     "wagtail.contrib.routable_page",

@@ -6,40 +6,91 @@
 {% endblock %}
 
 {% block content %}
-   {% include 'includes/page_header_title_old.html' %}
+  {% include 'includes/page_header_title_old.html' %}
   <section>
-    <div class="max-w-7xl w-full bg-white rounded-2xl overflow-hidden p-5 md:p-8 transition-all mx-auto mb-10" data-reveal="blur-down">
-      <div class="flex items-center gap-3 border-b border-cash/20 pb-4 mb-6">
-        <h1 class="text-2xl md:text-3xl font-bold text-gray-600 tracking-tight" data-reveal="bounce-down">{{ self.title_form }}</h1>
+    <div class="mx-auto mb-10 w-full max-w-7xl overflow-hidden rounded-2xl bg-white p-5 transition-all md:p-8" data-reveal="blur-down">
+      <div class="mb-6 flex items-center gap-3 border-b border-cash/20 pb-4">
+        <h1 class="text-2xl font-bold tracking-tight text-gray-600 md:text-3xl" data-reveal="bounce-down">{{ self.title_form }}</h1>
       </div>
-      <div class="bg-gray-100/10 border border-[#eae7e4] rounded-2xl p-4 md:p-5 flex flex-col md:flex-row flex-wrap gap-4 md:gap-6 items-end mb-8">
-        <div class="flex-1 min-w-40 w-full md:w-auto">
-          <label for="wilayaSelect" class="flex text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">{{ self.title_wilaya }}</label>
-          <select id="wilayaSelect" name="wilaya_code" hx-get="{% pageurl page %}" hx-target="#agencySelect" hx-trigger="change" hx-swap="innerHTML" class="w-full bg-white border border-gray-300 rounded-lg py-2.5 px-4 pr-10 text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-cash/50 focus:border-cash transition">
-            <option value="" selected>{{ self.title_swilaya }}</option>
-            {% for wilaya in wilayas %}
-              <option value="{{ wilaya.code }}">{{ wilaya.code }} : {{ wilaya.nom }}</option>
-            {% endfor %}
-          </select>
+      <div class="mb-8 flex flex-col flex-wrap items-end gap-4 rounded-2xl border border-[#eae7e4] bg-gray-100/10 p-4 md:flex-row md:gap-6 md:p-5">
+        <div class="w-full min-w-40 flex-1 md:w-auto">
+          <label for="wilayaSelect" class="mb-1.5 flex text-xs font-semibold uppercase tracking-wider text-gray-600">
+            {{ self.title_wilaya }}
+          </label>
+          <div class="relative">
+            <select
+              id="wilayaSelect"
+              name="wilaya_code"
+              hx-get="{% pageurl page %}"
+              hx-target="#agencySelect"
+              hx-trigger="change"
+              hx-swap="innerHTML"
+              hx-indicator="#agencyField"
+              hx-disabled-elt="#agencySelect"
+              hx-sync="this:replace"
+              class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-4 py-2.5 pe-10 text-sm font-semibold text-gray-700 transition focus:border-cash focus:outline-none focus:ring-2 focus:ring-cash/50"
+            >
+              <option value="" selected>{{ self.title_swilaya }}</option>
+              {% for wilaya in wilayas %}
+                <option value="{{ wilaya.code }}">{{ wilaya.code }} : {{ wilaya.nom }}</option>
+              {% endfor %}
+            </select>
+            <span class="pointer-events-none absolute inset-y-0 end-3 flex items-center text-gray-400">
+              <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" /></svg>
+            </span>
+          </div>
         </div>
-        <div class="flex-1 min-w-40 w-full md:w-auto">
-          <label for="agencySelect" class="flex align-middle text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">{{ self.title_agence }}</label>
-          <select id="agencySelect" hx-get="{% pageurl page %}" hx-target="#agencyInfo" name="agence_code" hx-trigger="change" hx-swap="innerHTML" class="w-full bg-white border border-gray-300 rounded-lg py-2.5 px-4 pr-10 text-sm font-semibold text-gray-600 focus:outline-none focus:ring-2 focus:ring-cash/50 focus:border-cash transition disabled:opacity-60 disabled:cursor-not-allowed">
-            <option value="">{{ self.title_sagence }}</option>
-          </select>
+        <div class="w-full min-w-40 flex-1 md:w-auto">
+          <label for="agencySelect" class="mb-1.5 flex items-center text-xs font-semibold uppercase tracking-wider text-gray-600">
+            {{ self.title_agence }}
+          </label>
+          <div id="agencyField" class="relative">
+            <select
+              id="agencySelect"
+              name="agence_code"
+              hx-get="{% pageurl page %}"
+              hx-target="#agencyInfo"
+              hx-trigger="change"
+              hx-swap="innerHTML"
+              hx-indicator="#agencyField, #detailsCard"
+              hx-sync="this:replace"
+              class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-4 py-2.5 pe-10 text-sm font-semibold text-gray-600 transition focus:border-cash focus:outline-none focus:ring-2 focus:ring-cash/50 disabled:cursor-not-allowed disabled:opacity-60 in-[.htmx-request]:border-cash/60 in-[.htmx-request]:bg-cash/5"
+            >
+              <option value="">{{ self.title_sagence }}</option>
+            </select>
+
+            {# arrow: fades out while loading #}
+            <span class="pointer-events-none absolute inset-y-0 end-3 flex items-center text-gray-400 transition duration-200 in-[.htmx-request]:scale-50 in-[.htmx-request]:opacity-0">
+              <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" /></svg>
+            </span>
+            <span class="pointer-events-none absolute inset-y-0 end-3 flex scale-50 items-center opacity-0 transition duration-200 in-[.htmx-request]:scale-100 in-[.htmx-request]:opacity-100" aria-hidden="true">
+              <svg class="cash-spinner size-5 text-cash" viewBox="0 0 50 50" fill="none">
+                <circle cx="25" cy="25" r="20" stroke="currentColor" stroke-width="5" class="opacity-20" />
+                <circle cx="25" cy="25" r="20" stroke="currentColor" stroke-width="5" stroke-linecap="round" class="arc" />
+              </svg>
+            </span>
+          </div>
         </div>
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
-        <div class="lg:col-span-2 bg-gray-100/10 border border-[#ece8e4] rounded-2xl p-5 md:p-6 shadow-sm flex flex-col">
-          <h2 class="flex items-center gap-2 text-base font-bold uppercase tracking-wider text-cash border-b border-cash/20 pb-3 mb-4">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:gap-8">
+        <div id="detailsCard" class="relative flex flex-col rounded-2xl border border-[#ece8e4] bg-gray-100/10 p-5 shadow-sm lg:col-span-2 md:p-6">
+          <span class="pointer-events-none absolute inset-x-0 top-0 h-0.5 overflow-hidden rounded-t-2xl opacity-0 transition-opacity in-[.htmx-request]:opacity-100" aria-hidden="true">
+            <span class="block h-full w-2/5 rounded-full bg-cash animate-lg-bar rtl:animate-lg-bar-rtl"></span>
+          </span>
+          <div class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-white/60 opacity-0 backdrop-blur-[2px] transition-opacity duration-200 in-[.htmx-request]:opacity-100 in-[.htmx-request]:delay-200" aria-hidden="true">
+            <svg class="cash-spinner size-9 text-cash" viewBox="0 0 50 50" fill="none">
+              <circle cx="25" cy="25" r="20" stroke="currentColor" stroke-width="4" class="opacity-20" />
+              <circle cx="25" cy="25" r="20" stroke="currentColor" stroke-width="4" stroke-linecap="round" class="arc" />
+            </svg>
+          </div>
+          <h2 class="mb-4 flex items-center gap-2 border-b border-cash/20 pb-3 text-base font-bold uppercase tracking-wider text-cash">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-person-vcard-fill" viewBox="0 0 16 16">
               <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm9 1.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 0-1h-4a.5.5 0 0 0-.5.5M9 8a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 0-1h-4A.5.5 0 0 0 9 8m1 2.5a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 0-1h-3a.5.5 0 0 0-.5.5m-1 2C9 10.567 7.21 9 5 9c-2.086 0-3.8 1.398-3.984 3.181A1 1 0 0 0 2 13h6.96q.04-.245.04-.5M7 6a2 2 0 1 0-4 0 2 2 0 0 0 4 0" />
             </svg>{{ self.title_details }}
           </h2>
-
-          <div id="agencyInfo" data-reveal="blur-up" class="flex-1 flex flex-col">
-            <div class="empty-state flex-1 flex flex-col items-center justify-center text-center w-full py-8 px-4 text-gray-500">
-              <i class="text-4xl text-gray-300 block mb-3 mx-auto w-10">
+          <div id="agencyInfo" data-reveal="blur-up" class="flex flex-1 flex-col">
+            <div class="empty-state flex w-full flex-1 flex-col items-center justify-center px-4 py-8 text-center text-gray-500">
+              <i class="mx-auto mb-3 block w-10 text-4xl text-gray-300">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-hand-index-thumb-fill" viewBox="0 0 16 16">
                   <path d="M8.5 1.75v2.716l.047-.002c.312-.012.742-.016 1.051.046.28.056.543.18.738.288.273.152.456.385.56.642l.132-.012c.312-.024.794-.038 1.158.108.37.148.689.487.88.716q.113.137.195.248h.582a2 2 0 0 1 1.99 2.199l-.272 2.715a3.5 3.5 0 0 1-.444 1.389l-1.395 2.441A1.5 1.5 0 0 1 12.42 16H6.118a1.5 1.5 0 0 1-1.342-.83l-1.215-2.43L1.07 8.589a1.517 1.517 0 0 1 2.373-1.852L5 8.293V1.75a1.75 1.75 0 0 1 3.5 0" />
                 </svg>
@@ -48,9 +99,9 @@
             </div>
           </div>
         </div>
-        <div class="lg:col-span-3 bg-white border border-[#e0dcd7] rounded-2xl overflow-hidden flex flex-col shadow-sm">
-          <div id="secondOneToupdate" hx-swap-oob="true" class="flex-1 bg-[#eae5e0] min-h-65 md:min-h-80 relative">
-            <iframe id="mapIframe" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3196.7776441013857!2d3.0493491152885466!3d36.751907979958546!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x128fb27b6d02660b%3A0x1c8d976bae464187!2sBoulevard%20Des%20Martyrs%2C%20Alger!5e0!3m2!1sfr!2sdz!4v1604323496559!5m2!1sfr!2sdz" loading="lazy" allowfullscreen class="w-full h-full min-h-65 md:min-h-80 block border-0 sm:min-h-85"></iframe>
+        <div class="flex flex-col overflow-hidden rounded-2xl border border-[#e0dcd7] bg-white shadow-sm lg:col-span-3">
+          <div id="secondOneToupdate" hx-swap-oob="true" class="relative min-h-65 flex-1 bg-[#eae5e0] md:min-h-80">
+            <iframe id="mapIframe" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3196.7776441013857!2d3.0493491152885466!3d36.751907979958546!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x128fb27b6d02660b%3A0x1c8d976bae464187!2sBoulevard%20Des%20Martyrs%2C%20Alger!5e0!3m2!1sfr!2sdz!4v1604323496559!5m2!1sfr!2sdz" loading="lazy" allowfullscreen class="block h-full min-h-65 w-full border-0 md:min-h-80 sm:min-h-85"></iframe>
           </div>
         </div>
       </div>

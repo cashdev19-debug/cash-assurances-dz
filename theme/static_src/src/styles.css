@@ -304,6 +304,46 @@
 
 }
 
+@keyframes cash-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cash-dash {
+  0% {
+    stroke-dasharray: 1 150;
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dasharray: 90 150;
+    stroke-dashoffset: -35;
+  }
+
+  100% {
+    stroke-dasharray: 90 150;
+    stroke-dashoffset: -124;
+  }
+}
+
+.cash-spinner {
+  animation: cash-rotate 1.6s linear infinite;
+}
+
+.cash-spinner .arc {
+  animation: cash-dash 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .cash-spinner,
+  .cash-spinner .arc {
+    animation-duration: 4s;
+  }
+}
+
+
 @supports (animation-timeline: view()) {
   .timeline-track {
     view-timeline-name: --timeline-track;

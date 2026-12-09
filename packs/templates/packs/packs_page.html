@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% load wagtailcore_tags i18n %}
+
+{% block content %}
+  {% include 'includes/page_header_title_old.html' %}
+
+  {% for block in page.body %}
+    {% include_block block %}
+  {% endfor %}
+{% endblock %}

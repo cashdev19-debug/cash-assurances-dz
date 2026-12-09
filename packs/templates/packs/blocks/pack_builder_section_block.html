@@ -1,0 +1,207 @@
+{% load wagtailcore_tags i18n %}
+<section class="overflow-hidden bg-white">
+  <div class="mx-auto max-w-7xl px-4 pt-12 pb-6 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3 lg:gap-7">
+      {% for card in self.formulas %}
+       {% with style=card.shield_style|default:"auto" title_low=card.title|lower %}
+<article
+  data-reveal="fade-up"
+  class="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl {% if card.is_featured or card.badge_text %}border-cash/40 ring-1 ring-cash/15{% else %}border-slate-200/90 hover:border-cash/25{% endif %}"
+>
+  <div
+    class="h-1.5 w-full {% if card.is_featured or card.badge_text %}bg-cash{% else %}bg-slate-300 transition-colors duration-300 group-hover:bg-cash/50{% endif %}"
+    aria-hidden="true"
+  ></div>
+
+  <div class="flex flex-1 flex-col justify-between p-6 sm:p-7">
+    <div>
+      <!-- Top Row: Formula Label + Optional Badge -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p dir="auto" class="text-[11px] font-bold tracking-widest text-slate-400 uppercase">
+          {{ card.formula_label }}
+        </p>
+        {% if card.badge_text %}
+          <span
+            dir="auto"
+            class="inline-flex items-center rounded-full bg-cash px-3 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-2xs"
+          >
+            {{ card.badge_text }}
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="mt-4 flex items-start justify-between gap-3 border-b border-slate-100 pb-5">
+        <div class="flex min-w-0 items-start gap-3.5">
+          <div class="relative flex w-14 shrink-0 flex-col items-center sm:w-16" aria-hidden="true">
+            {% if style == "gold" or style == "auto" and "confort" in title_low or style == "auto" and "comfort" in title_low or style == "auto" and "كونفور" in card.title or style == "auto" and "راحة" in card.title %}
+              <svg viewBox="0 0 80 92" class="h-16 w-14 drop-shadow-sm sm:h-18 sm:w-16" fill="none">
+                <defs>
+                  <linearGradient id="shieldGold-{{ forloop.counter0|default:'single' }}" x1="10" y1="6" x2="70" y2="88" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#e5b07a" />
+                    <stop offset="50%" stop-color="#b9773b" />
+                    <stop offset="100%" stop-color="#7c471b" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M40 4L72 15V43C72 65.5 58.2 81.5 40 88C21.8 81.5 8 65.5 8 43V15L40 4Z"
+                  fill="url(#shieldGold-{{ forloop.counter0|default:'single' }})"
+                  stroke="#f3cfa7"
+                  stroke-width="2.5"
+                />
+                <circle cx="40" cy="31" r="10" stroke="#ffffff" stroke-width="2.2" />
+                <path d="M40 25.5L41.7 29L45.5 29.5L42.7 32.2L43.4 36L40 34.2L36.6 36L37.3 32.2L34.5 29.5L38.3 29L40 25.5Z" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M35 40.5L32.5 48.5L37.5 46.2L40 49.5L42.5 46.2L47.5 48.5L45 40.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            {% elif style == "crimson" or style == "auto" and "premium" in title_low or style == "auto" and "prestige" in title_low or style == "auto" and "بريميوم" in card.title or style == "auto" and "ممتاز" in card.title %}
+              <svg viewBox="0 0 80 92" class="h-16 w-14 drop-shadow-sm sm:h-[4.5rem] sm:w-16" fill="none">
+                <defs>
+                  <linearGradient id="shieldRed-{{ forloop.counter0|default:'single' }}" x1="10" y1="6" x2="70" y2="88" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#e11d48" />
+                    <stop offset="50%" stop-color="#b61615" />
+                    <stop offset="100%" stop-color="#6b0909" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M40 4L72 15V43C72 65.5 58.2 81.5 40 88C21.8 81.5 8 65.5 8 43V15L40 4Z"
+                  fill="url(#shieldRed-{{ forloop.counter0|default:'single' }})"
+                  stroke="#fda4af"
+                  stroke-width="2.5"
+                />
+                <path
+                  d="M31 24H49L56 32.5L40 50L24 32.5L31 24Z"
+                  stroke="#ffffff"
+                  stroke-width="2.2"
+                  stroke-linejoin="round"
+                />
+                <path d="M24 32.5H56M35 24L32 32.5L40 50M45 24L48 32.5L40 50" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+              </svg>
+            {% else %}
+              <svg viewBox="0 0 80 92" class="h-16 w-14 drop-shadow-sm sm:h-[4.5rem] sm:w-16" fill="none">
+                <defs>
+                  <linearGradient id="shieldSilver-{{ forloop.counter0|default:'single' }}" x1="10" y1="6" x2="70" y2="88" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#cbd5e1" />
+                    <stop offset="50%" stop-color="#64748b" />
+                    <stop offset="100%" stop-color="#334155" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M40 4L72 15V43C72 65.5 58.2 81.5 40 88C21.8 81.5 8 65.5 8 43V15L40 4Z"
+                  fill="url(#shieldSilver-{{ forloop.counter0|default:'single' }})"
+                  stroke="#f1f5f9"
+                  stroke-width="2.5"
+                />
+                <path
+                  d="M40 21L51 25V35.5C51 43 46.3 48.2 40 50.5C33.7 48.2 29 43 29 35.5V25L40 21Z"
+                  stroke="#ffffff"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M35.5 35.5L38.5 38.5L45 32"
+                  stroke="#ffffff"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            {% endif %}
+            <span class="-mt-1 h-2 w-11 rounded-full bg-slate-200/90 shadow-inner sm:w-12"></span>
+          </div>
+
+          <div class="min-w-0">
+            <h2
+              dir="auto"
+              class="text-2xl font-extrabold tracking-tight text-gray-900 transition-colors duration-200 group-hover:text-cash sm:text-3xl"
+            >
+              {{ card.title }}
+            </h2>
+            {% if card.summary %}
+              <p dir="auto" class="mt-1.5 text-xs leading-relaxed text-slate-500 sm:text-sm">
+                {{ card.summary }}
+              </p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl border border-dashed border-cash/60 bg-cash/5 px-2 text-center sm:size-[4.5rem]">
+          <span class="text-base leading-none font-black text-cash sm:text-lg">
+            <bdi>{{ card.discount_value }}</bdi>
+          </span>
+          <span dir="auto" class="mt-1 text-[8px] font-bold tracking-wider text-cash/80 uppercase">
+            {{ card.discount_label }}
+          </span>
+        </div>
+      </div>
+      {% if card.highlight_pill %}
+        <div class="mt-5 flex justify-center">
+          <div class="inline-flex max-w-full items-center justify-center gap-2 rounded-xl border border-cash/15 bg-cash/8 px-3.5 py-2 text-center text-xs font-bold text-cash">
+            <span dir="auto" class="truncate">{{ card.highlight_pill }}</span>
+          </div>
+        </div>
+      {% endif %}
+      {% if card.description %}
+        <div
+          dir="auto"
+          class="mt-4 text-xs leading-relaxed text-slate-600 sm:text-sm [&_a]:font-semibold [&_a]:text-cash [&_a]:underline-offset-2 hover:[&_a]:underline [&_p]:mb-2.5 [&_p:last-child]:mb-0"
+        >
+          {{ card.description|richtext }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+  {% if self.structuring_products or self.products_title %}
+    <div class="mx-auto max-w-7xl px-4 pt-16 pb-12 sm:px-6 lg:px-8">
+      <div class="text-center">
+        {% if self.products_kicker %}
+          <p dir="auto" class="text-[11px] font-semibold tracking-widest text-slate-400 uppercase">{{ self.products_kicker }}</p>
+        {% endif %}
+        {% if self.products_title %}
+          <h2 dir="auto" class="mt-2 text-2xl font-bold tracking-tight text-cash sm:text-3xl">{{ self.products_title }}</h2>
+        {% endif %}
+      </div>
+      {% if self.structuring_products %}
+        <div class="mt-10">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {% for product in self.structuring_products %}
+              <div class="group relative flex items-center gap-5 overflow-hidden rounded-xl border border-slate-300 shadow bg-white px-5 py-5 transition-all duration-300 hover:-translate-y-1 hover:border-cash/30 hover:shadow-lg hover:shadow-cash/5">
+                <div class="relative flex size-14 shrink-0 border border-slate-200 items-center justify-center rounded-xl group-hover:border-transparent bg-cash/5 transition-colors duration-300 group-hover:bg-cash">
+                  <span class="text-lg font-bold tabular-nums text-cash transition-colors duration-300 group-hover:text-white"><bdi>{{ product.number }}</bdi></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p dir="auto" class="text-sm font-semibold leading-relaxed text-slate-800 transition-colors duration-300 group-hover:text-cash sm:text-base">{{ product.name }}</p>
+                </div>
+                <div class="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-cash transition-transform duration-300 group-hover:scale-x-100"></div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+      {% if self.complementary_note %}
+        <p dir="auto" class="mx-auto mt-6 max-w-2xl text-center text-xs leading-relaxed text-slate-500 py-2">{{ self.complementary_note }}</p>
+      {% endif %}
+      <hr class="py-2 text-slate-400">
+    </div>
+  {% endif %}
+  {% if self.cta_title or self.cta_subtitle %}
+    <div class="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+      <div class="rounded-2xl bg-cash px-6 py-9 text-center shadow-md sm:px-10 sm:py-10">
+        {% if self.cta_title %}
+          <h2 dir="auto" class="text-xl font-bold text-white sm:text-2xl">{{ self.cta_title }}</h2>
+        {% endif %}
+        {% if self.cta_subtitle %}
+          <p dir="auto" class="mx-auto mt-2.5 max-w-2xl text-xs leading-relaxed text-white/90 sm:text-sm">{{ self.cta_subtitle }}</p>
+        {% endif %}
+        {% if self.cta_button_label and self.button_url %}
+          <div class="mt-5">
+            <a href="{% pageurl self.button_url %}" dir="auto" class="inline-flex items-center justify-center rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-cash shadow-xs transition hover:bg-slate-50 sm:text-sm">{{ self.cta_button_label }}</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</section>

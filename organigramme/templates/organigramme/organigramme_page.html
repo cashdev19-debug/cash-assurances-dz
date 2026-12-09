@@ -7,7 +7,7 @@
       <main class="mx-auto flex w-full max-w-7xl flex-col items-center px-4 pb-20 pt-6 sm:px-6 lg:px-8">
         {% for niveau in niveau_0 %}
           <div class="relative z-10 w-full max-w-md overflow-hidden rounded-3xl bg-cash p-6 text-center text-white shadow-xl shadow-slate-100  ring-1 ring-white  sm:p-7"
-               data-reveal="zoom-in">
+               data-reveal="zoom-in" data-reveal-trigger="load">
             <span class="relative mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
               <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M4 21h16M8 7h4M8 11h4M8 15h4" />
@@ -24,7 +24,7 @@
         {% if niveau_1 %}
           <div class="w-full max-w-5xl rounded-3xl border border-slate-200/90 bg-white/80 p-4 shadow-xs backdrop-blur-xs sm:p-6">
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-                 data-reveal-stagger="90" data-reveal-children="fade-up">
+                 data-reveal-stagger="90" data-reveal-children="fade-up" data-reveal-trigger="load">
               {% for niveau in niveau_1 %}
                 <div style="--bg: {{ niveau.value.background_color|default:'#f8fafc' }}"
                      class="group relative flex min-w-0 items-center gap-3.5 rounded-2xl border border-slate-200/90 bg-(--bg) p-4 text-start shadow-2xs
