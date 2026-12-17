@@ -26,44 +26,32 @@ from django.utils.translation import gettext_lazy as _
 class RecruitmentSubmissionsListView(SubmissionsListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
-        # Don't touch CSV/XLSX exports
         if self.is_export:
             return context
-
-        # Real column order as rendered in the table
         column_names = [name for name, label in self.form_page.get_data_fields()]
         file_field_names = {
             f.clean_name
             for f in self.form_page.get_form_fields()
             if f.field_type == "file"
         }
-
         submissions = context[self.context_object_name]
-
         for submission, row in zip(submissions, context["data_rows"]):
             form_data = submission.get_data()
-
             for idx, name in enumerate(column_names):
                 if name not in file_field_names:
                     continue
-
                 file_path = form_data.get(name)
                 if not file_path:
                     continue
-
-                # If it's already a full URL, use it as is
                 if str(file_path).startswith(("http://", "https://", "/")):
                     file_url = file_path
                 else:
                     file_url = default_storage.url(file_path)
-
                 row["fields"][idx] = format_html(
                     '<a href="{}" target="_blank" rel="noopener" class="button button-small button-secondary">'
                     "Download CV</a>",
                     file_url,
                 )
-
         return context
 
 class CustomFormBuilder(FormBuilder):
@@ -87,12 +75,16 @@ class CustomFormBuilder(FormBuilder):
             if uploaded_file.size > 5 * 1024 * 1024:
                 raise ValidationError("File size exceeds the 5MB limit.")
 
-        # Attach validator to options
         options['validators'] = options.get('validators', []) + [validate_resume]
         return forms.FileField(**options)
     
+    def create_confidentiality_field(self, field, options):
+        widget = forms.CheckboxInput(attrs={
+            "data-field-type": "confidentiality",
+        })
+        return forms.BooleanField(widget=widget, **options)
+    
     def create_wilaya_field(self, field, options):
-        """Dynamically fetch all Wilayas from the snippet and populate choices."""
         wilayas = Wilaya.objects.all()
         choices = [('', options['help_text'])] + [(w.nom, str(w)) for w in wilayas]
         options['choices'] = choices
@@ -122,11 +114,11 @@ class RecruitmentField(TranslatableMixin,AbstractFormField):
     )
 
     CUSTOM_FIELD_CHOICES = list(FORM_FIELD_CHOICES) + [
-        ('phone', 'Phone Number'),
-        ('file', 'File Upload'),
-        ('wilaya', 'Wilaya Select'),
-    ]
-
+            ("phone", "Phone Number"),
+            ("file", "File Upload"),
+            ("wilaya", "Wilaya Select"),
+            ("confidentiality", "Confidentiality Check"),
+        ]
     field_type = models.CharField(
         verbose_name='field type',
         max_length=16,
@@ -146,7 +138,6 @@ class RecruitmentPage(AbstractForm):
         related_name='+',
         help_text="Image de couverture de la page"
     )
-
     intro = RichTextField(blank=True)
     thank_you_text = RichTextField(blank=True)
     button_text=models.CharField(max_length=60,null=True)
@@ -172,7 +163,6 @@ class RecruitmentPage(AbstractForm):
                     'thank_you_text': self.thank_you_text,
                 })
             else:
-                # Return the form fragment with field validation errors attached
                 return render(request, "recruitment/recruitment_page.html#form", {
                     'page': self,
                     'form': form,
@@ -183,7 +173,6 @@ class RecruitmentPage(AbstractForm):
                 'page': self,
                 'form': form,
             })
-        # 2. Standard GET request (returns full page layout)
         return super().serve(request, *args, **kwargs)
     
     def get_form_fields(self):
@@ -198,7 +187,6 @@ class RecruitmentPage(AbstractForm):
             def clean(self):
                 cleaned_data = super().clean()
 
-                # 1. Algerian Phone Validation for any field set to 'phone'
                 phone_field_names = [
                     f.clean_name for f in page_instance.get_form_fields() 
                     if f.field_type == 'phone'
@@ -209,7 +197,6 @@ class RecruitmentPage(AbstractForm):
                 for field_name in phone_field_names:
                     phone_value = cleaned_data.get(field_name)
                     if phone_value:
-                        # Strip spaces, dashes, dots, and parentheses
                         stripped_phone = re.sub(r'[\s\-\.\(\)]', '', phone_value)
                         
                         if not re.match(algeria_regex, stripped_phone):

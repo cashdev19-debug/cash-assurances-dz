@@ -10,6 +10,7 @@ class PacksPage(Page):
     body = StreamField(
         [
             ("pack_builder", PackBuilderSectionBlock()),
+            ("PrecommandeModalBlock", PackBuilderSectionBlock()),
         ],
         use_json_field=True,
         blank=True,
@@ -18,3 +19,4 @@ class PacksPage(Page):
     content_panels = Page.content_panels + [
         FieldPanel("body"),
     ]
+

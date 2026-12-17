@@ -9,6 +9,7 @@
         <p class="text-base leading-relaxed text-slate-600">{{ self.intro|safe }}</p>
       </div>
       <div class="grid lg:grid-cols-5 items-center gap-y-8 p-2 rounded-3xl" >
+         {%if self.form_type == 'Contact' %}
         <div class="lg:col-span-2 bg-cash rounded-3xl px-6 py-8 h-full max-lg:order-1 relative overflow-hidden">
           <div class="relative z-10">
             <img src="/media/images/logo-white.width-100.svg" class="p-1 mb-5" />
@@ -63,6 +64,7 @@
             </ul>
           </div>
         </div>
+        {%endif%}
         <div class="mx-4 lg:mx-8 lg:col-span-3 shadow rounded-3xl">
           <div id="contact-container" class="max-w-3xl mx-auto">
             <form hx-post="{% pageurl page %}" hx-target="#contact-container" hx-swap="outerHTML" class="grid md:grid-cols-1 gap-6 bg-white p-6 rounded-3xl border border-slate-300 md:p-8">
@@ -102,6 +104,45 @@
                           </label>
                         </div>
                       </div>
+{% elif field|widget_type == 'imageradioselect' %}
+  <fieldset class="pt-2">
+    <legend class="mb-3 w-full text-center text-sm font-bold text-slate-900">
+      {{ field.label }}{% if field.field.required %} <span class="text-cash">*</span>{% endif %}
+    </legend>
+
+    <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+      {% for radio in field %}
+        {% with tone=radio.data.tone %}
+          <label for="{{ radio.id_for_label }}"
+                 class="relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl border px-2 pt-4 pb-3 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-cash/20
+                  {% if tone == 'bronze' %}border-amber-200 bg-amber-50/60 has-checked:border-amber-600 has-checked:ring-2 has-checked:ring-amber-300/60
+                  {% elif tone == 'ruby' %}border-cash/25 bg-cash/5 has-checked:border-cash has-checked:ring-2 has-checked:ring-cash/20
+                  {% elif tone == 'neutral' %}border-slate-200 bg-white has-checked:border-cash has-checked:ring-2 has-checked:ring-cash/20
+                  {% else %}border-slate-200 bg-slate-50 has-checked:border-slate-500 has-checked:ring-2 has-checked:ring-slate-300/60{% endif %}">
+            <input type="radio" name="{{ radio.data.name }}" value="{{ radio.data.value }}" id="{{ radio.id_for_label }}"
+                   class="peer sr-only" {% if radio.data.selected %}checked{% endif %} {% if field.field.required %}required{% endif %}>
+            <div class="flex h-20 w-full items-center justify-center transition-transform duration-300 peer-checked:scale-110 sm:h-24">
+              {% if radio.data.image %}
+                {% image radio.data.image max-240x240 class="max-h-full w-auto object-contain" alt="" %}
+              {% elif tone == 'silver' or tone == 'bronze' or tone == 'ruby' %}
+                <div class="w-14 sm:w-[4.5rem]">
+                  {% include 'home/includes/formule_shield.html' with compact=True title=radio.choice_label tone=tone %}
+                </div>
+              {% endif %}
+            </div>
+
+            <span dir="auto" class="text-xs font-semibold tracking-wide uppercase sm:text-sm
+                  {% if tone == 'bronze' %}text-amber-800{% elif tone == 'ruby' %}text-cash{% else %}text-slate-700{% endif %}">{{ radio.choice_label }}</span>
+            <span class="grid size-4 place-items-center rounded-full border-2 border-slate-400 bg-white transition peer-checked:border-cash peer-checked:[&>span]:scale-100" aria-hidden="true">
+              <span class="size-2 scale-0 rounded-full bg-cash transition-transform duration-200"></span>
+            </span>
+          </label>
+        {% endwith %}
+      {% endfor %}
+    </div>
+
+    {% if field.errors %}<p class="mt-2 text-center text-xs font-medium text-red-600">{{ field.errors.0 }}</p>{% endif %}
+  </fieldset>
                     {% else %}
                       {% render_field field class='input w-full focus:border-cash/30 focus:outline-cash' placeholder=field.label %}
                     {% endif %}

@@ -9,7 +9,9 @@ function toggleMenu() {
   if (menu) {
     menu.classList.toggle('hidden', !menuOpen);
     menu.classList.toggle('flex', menuOpen);
+    if (!menuOpen) menu.scrollTop = 0;
   }
+  document.body.style.overflow = menuOpen ? 'hidden' : '';
   if (btn) btn.setAttribute('aria-expanded', String(menuOpen));
   if (bar1) bar1.style.transform = menuOpen ? 'translateY(8px) rotate(45deg)' : '';
   if (bar2) bar2.style.opacity = menuOpen ? '0' : '1';

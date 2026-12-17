@@ -1,10 +1,8 @@
 from django.db import models
-
 from wagtail.models import Page
 from wagtail.fields import RichTextField
 from wagtail.fields import StreamField
 from django.utils.translation import gettext_lazy as _
-# import MultiFieldPanel:
 from .blocks import (
     CarouselBlock,
     DevisBlock,
@@ -29,11 +27,44 @@ from wagtail.models import TranslatableMixin
 from django.core.validators import RegexValidator
 import re
 from django.shortcuts import render
-
 from django.core.exceptions import ValidationError
 from wagtail.contrib.forms.models import (AbstractForm, AbstractFormField, FormSubmission,FORM_FIELD_CHOICES)
 from django import forms
 from django.db.models import Q
+
+from wagtail import blocks
+from wagtail.images.blocks import ImageChooserBlock
+
+
+
+class ChoiceCardBlock(blocks.StructBlock):
+    label = blocks.CharBlock(max_length=60, label="Label (also the value that is saved, e.g. Essentiel)")
+    image = ImageChooserBlock(required=False, label="Image (e.g. the shield)")
+    tone = blocks.ChoiceBlock(
+        choices=[
+            ("silver", "Silver / gray"),
+            ("bronze", "Bronze / amber"),
+            ("ruby", "Ruby / red"),
+            ("neutral", "Neutral"),
+        ],
+        default="silver",
+        label="Card color",
+        help_text="Colors the card. If no image is chosen, silver, bronze and ruby show the drawn shield instead.",
+    )
+
+
+class ImageRadioSelect(forms.RadioSelect):
+
+    def __init__(self, *args, option_extras=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.option_extras = option_extras or {}
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex=subindex, attrs=attrs)
+        option.update(self.option_extras.get(str(value), {}))
+        return option
+
+
 
 class HomePage(Page):
     sections = StreamField(
@@ -61,12 +92,13 @@ class HomePage(Page):
 class FormField(TranslatableMixin,AbstractFormField):
     page = ParentalKey("FormPage", on_delete=models.CASCADE, related_name="form_fields")
     
-    CUSTOM_FIELD_CHOICES = list(FORM_FIELD_CHOICES) + [
-            ('phone', 'Phone Number'),
-            ('file', 'File Upload'),
-            ('wilaya', 'Wilaya Select'),
-        ]
+
     
+    CUSTOM_FIELD_CHOICES = list(FORM_FIELD_CHOICES) + [
+        ("phone", "Phone Number"),
+        ("image_radio", "Radio cards with images"),
+        ("confidentiality", "Confidentiality Check"),
+    ]
     field_type = models.CharField(
             verbose_name='field type',
             max_length=16,
@@ -80,8 +112,16 @@ class FormField(TranslatableMixin,AbstractFormField):
             "col-span-1": "50%",
         },
     )
+    choice_cards = StreamField(                                
+            [("card", ChoiceCardBlock())],
+            blank=True,
+            default=list,   
+            verbose_name="Cards",
+            help_text="Only used by the field type 'Radio cards with images'. The order is the display order.",
+        )
     panels = AbstractFormField.panels + [
         FieldPanel("class_div"),
+        FieldPanel("choice_cards",classname="collapsed"),
     ]
 
 
@@ -89,10 +129,26 @@ class CustomFormBuilder(FormBuilder):
     def create_phone_field(self, field, options):
         widget = forms.TextInput(attrs={
             'type': 'tel',
-            'data-field-type': 'phone' # Marker for identification
+            'data-field-type': 'phone' 
         })
         return forms.CharField(widget=widget, **options)
 
+    def create_confidentiality_field(self, field, options):
+        widget = forms.CheckboxInput(attrs={
+            "data-field-type": "confidentiality",
+        })
+        return forms.BooleanField(widget=widget, **options)
+    
+    def create_image_radio_field(self, field, options):        
+            choices, extras = [], {}
+            for card in field.choice_cards:
+                data = card.value
+                label = data["label"]
+                choices.append((label, label))
+                extras[label] = {"image": data["image"], "tone": data["tone"]}
+            options["choices"] = choices
+            return forms.ChoiceField(widget=ImageRadioSelect(option_extras=extras), **options)
+        
     def get_create_field_function(self, type):
         create_field_function = super().get_create_field_function(type)
 
@@ -130,13 +186,13 @@ def get_error_message(field_type, error_key, lang=None):
 class FormPage(AbstractForm):
     form_type = models.CharField(
         max_length=50, null=True,
-        choices={"Contact": "Contact", "Newsletter": "Newsletter"},
+        choices={"Contact": "Contact", "Newsletter": "Newsletter", "Precommande": "Precommande"},
     )
     form_builder = CustomFormBuilder
+    subtitle =models.CharField(max_length=100)
     button_text = models.CharField(max_length=50, null=True)
     thank_you_text = RichTextField(blank=True)
-
-    # Editable error messages (empty = use the default text)
+    thankyou_button_text=models.CharField(max_length=60,null=True)
     phone_error_message = models.CharField(
         "message d'erreur numéro de téléphone invalide", max_length=255, blank=True,
         help_text="S'affiche lorsque le numéro de téléphone n'est pas un numéro algérien valide.  "
@@ -149,10 +205,12 @@ class FormPage(AbstractForm):
     )
 
     content_panels = AbstractForm.content_panels + [
+        FieldPanel("subtitle"),
         FieldPanel("form_type"),
         InlinePanel("form_fields"),
         FieldPanel("button_text"),
         FieldPanel("thank_you_text"),
+        FieldPanel("thankyou_button_text"),
         MultiFieldPanel(
             [
                 FieldPanel("phone_error_message"),
@@ -186,13 +244,18 @@ class FormPage(AbstractForm):
                         "home/partials/contact_form_partial.html",
                         {"self": self, "form": form, "LANGUAGE_CODE": current_lang},
                     )
-        else:
-            form = self.get_form(page=self, user=request.user)
+        if request.method == 'GET' and request.headers.get('HX-Request'):
+                    form = self.get_form(page=self, user=request.user)
+                    return render(request, "home/partials/contact_form_partial.html", {
+                        'self': self,
+                        'form': form,
+                    })
+                                 
+            
+            
         context = self.get_context(request)
         context["form"] = form
         return render(request, self.get_template(request), context)
-
-    # ---------- messages ----------
     def get_message(self, field_type, error_key):
         custom = {
             ("phone", "invalid_algerian"): self.phone_error_message,
@@ -201,8 +264,6 @@ class FormPage(AbstractForm):
         return custom or get_error_message(
             field_type, error_key, lang=self.locale.language_code
         )
-
-    # ---------- duplicate email check ----------
     def email_already_registered(self, value):
         pages = type(self).objects.filter(
             translation_key=self.translation_key
@@ -226,7 +287,6 @@ class FormPage(AbstractForm):
         email_names = [f.clean_name for f in fields if f.field_type == "email"]
         is_newsletter = page.form_type == "Newsletter"
         algeria_regex = re.compile(r"^(\+213|00213|0)[1-9]\d{8}$")
-
         class UniqueValidatedForm(form_class):
             def clean(self):
                 cleaned_data = super().clean()

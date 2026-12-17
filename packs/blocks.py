@@ -13,7 +13,6 @@ class FormuleCardBlock(blocks.StructBlock):
         ("gold", _("Gold / Confort (Star Ribbon)")),
         ("crimson", _("Crimson / Premium (Diamond)")),
     ]
-
     shield_style = blocks.ChoiceBlock(
         choices=SHIELD_STYLE_CHOICES,
         default="auto",
@@ -80,6 +79,11 @@ class StructuringProductBlock(blocks.StructBlock):
         label = "Structuring Product"
 
 
+from django.utils.translation import gettext_lazy as _
+from wagtail import blocks
+from wagtail.blocks import PageChooserBlock
+
+
 class PackBuilderSectionBlock(blocks.StructBlock):
     title = blocks.CharBlock(
         max_length=200,
@@ -129,9 +133,37 @@ class PackBuilderSectionBlock(blocks.StructBlock):
     )
     button_url = blocks.PageChooserBlock(
         required=False,
-        label="CTA button URL (optional)",
+        label="CTA button target page (Form page opens modal, other page opens link)",
     )
+
+    def get_context(self, value, parent_context=None):
+        context = super().get_context(value, parent_context=parent_context)
+        target_page = value.get("button_url")
+        request = context.get("request")
+
+        context["is_form_modal"] = False
+        context["form_page"] = None
+        context["form"] = None
+
+        if target_page:
+            specific_page = target_page.specific
+            if request and hasattr(specific_page, "localized"):
+                specific_page = specific_page.localized
+
+            # Check whether the chosen page is a FormPage (adjust class check if needed)
+            if hasattr(specific_page, "get_form") and specific_page._meta.model_name == "formpage":
+                user = getattr(request, "user", None)
+                context["is_form_modal"] = True
+                context["form_page"] = specific_page
+                context["form"] = specific_page.get_form(page=specific_page, user=user)
+
+        return context
+
     class Meta:
         template = "packs/blocks/pack_builder_section_block.html"
         icon = "layer-group"
         label = "Auto + Multi-Risk Pack Section"
+        
+        
+        
+

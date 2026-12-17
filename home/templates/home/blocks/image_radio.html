@@ -1,0 +1,32 @@
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+  {% for group, options, index in widget.optgroups %}
+    {% for option in options %}
+      <label
+        for="{{ option.attrs.id }}"
+        class="flex cursor-pointer flex-col items-center justify-between rounded-xl border p-4 text-center transition {% if option.selected %}border-[#8e1110] bg-cash/5 ring-2 ring-[#8e1110]/20{% else %}border-slate-200 bg-white hover:border-slate-300{% endif %}"
+      >
+        <input
+          type="radio"
+          name="{{ option.name }}"
+          value="{{ option.value }}"
+          id="{{ option.attrs.id }}"
+          {% if option.selected %}checked{% endif %}
+          {% for k, v in option.attrs.items %}{% if k != 'id' and k != 'class' %} {{ k }}="{{ v }}"{% endif %}{% endfor %}
+          class="peer sr-only"
+        />
+        {% if option.image_url %}
+          <img src="{{ option.image_url }}" alt="{{ option.label }}" class="h-14 w-14 object-contain" />
+        {% endif %}
+
+        <span class="mt-2 text-xs font-bold text-slate-800 uppercase">{{ option.label }}</span>
+
+        <span
+          class="mt-2.5 grid size-4 place-items-center rounded-full border border-slate-400 bg-white peer-checked:border-[#8e1110]"
+          aria-hidden="true"
+        >
+          <span class="size-2 scale-0 rounded-full bg-[#8e1110] transition-transform peer-checked:scale-100"></span>
+        </span>
+      </label>
+    {% endfor %}
+  {% endfor %}
+</div>

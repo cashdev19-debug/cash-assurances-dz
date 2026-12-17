@@ -1,5 +1,21 @@
-{% load wagtailcore_tags widget_tweaks %}
+{% load wagtailcore_tags widget_tweaks wagtailimages_tags%}
 {% if self.form_type == 'Newsletter' %}
+ {% if form.is_bound and form.is_valid %}
+    <div id="newsletter-container" class="max-w-xl lg:max-w-lg">
+      <div class="w-16 h-16 bg-brand-50 text-green-700 rounded-full flex items-center justify-center mx-auto mb-5 text-2xl">
+        <svg width="24" height="24" viewBox="0 0 24 24" class="size-12" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path opacity="0.4" d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM3.5 12C3.5 7.30558 7.30558 3.5 12 3.5C16.6944 3.5 20.5 7.30558 20.5 12C20.5 16.6944 16.6944 20.5 12 20.5C7.30558 20.5 3.5 16.6944 3.5 12Z" fill="currentColor" />
+          <path d="M15.507 10.5245C15.7999 10.2316 15.7999 9.7567 15.507 9.46381C15.2141 9.17092 14.7392 9.17092 14.4464 9.46381L10.9648 12.9453L9.55352 11.534C9.26063 11.2412 8.78575 11.2412 8.49286 11.5341C8.19997 11.8269 8.19997 12.3018 8.49287 12.5947L10.4345 14.5363C10.7274 14.8292 11.2023 14.8292 11.4952 14.5363L15.507 10.5245Z" fill="currentColor" />
+        </svg>
+      </div>
+      <div class="text-2xl font-extrabold text-slate-900 mb-2">{{ self.thank_you_text|safe }}</div>
+      {%if self.thankyou_button_text%} 
+      <div class="pt-4">
+    <a hx-get="{% pageurl self %}" hx-trigger="click" hx-target="#newsletter-container" hx-swap="innerHTML" class="py-2.5 px-6 text-sm rounded-3xl font-semibold cursor-pointer text-white border border-cash bg-cash hover:bg-cash-800 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cash inline-flex items-center gap-2">{{self.thankyou_button_text}}</a>
+  </div>
+  {%endif%}
+    </div>
+  {% else %}
   <div id="newsletter-container" class="max-w-xl lg:max-w-lg">
     <form hx-post="{% pageurl self %}" hx-target="#newsletter-container" hx-swap="outerHTML">
       {% csrf_token %}
@@ -65,8 +81,7 @@
       </div>
     </form>
   </div>
-
-  {% comment %}----------------------------------------------------------------------------------------------------------------------------------------------------------------------{% endcomment %}
+{%endif%}
 {% elif self.form_type == 'Contact' %}
   <div id="contact-container" class="max-w-3xl mx-auto">
     <form hx-post="{% pageurl self %}" hx-target="#contact-container" hx-swap="outerHTML" class="grid md:grid-cols-1 gap-6 bg-white p-6 rounded-md border border-slate-300 md:p-8 ">
@@ -105,6 +120,44 @@
                   </label>
                 </div>
               </div>
+{% elif field|widget_type == 'imageradioselect' %}
+  <fieldset class="pt-2">
+    <legend class="mb-3 w-full text-center text-sm font-bold text-slate-900">
+      {{ field.label }}{% if field.field.required %} <span class="text-cash">*</span>{% endif %}
+    </legend>
+
+    <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+      {% for radio in field %}
+        {% with tone=radio.data.tone %}
+          <label for="{{ radio.id_for_label }}"
+                 class="relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl border px-2 pt-4 pb-3 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md has-focus-visible:ring-4 has-focus-visible:ring-cash/20
+                  {% if tone == 'bronze' %}border-amber-200 bg-amber-50/60 has-checked:border-amber-600 has-checked:ring-2 has-checked:ring-amber-300/60
+                  {% elif tone == 'ruby' %}border-cash/25 bg-cash/5 has-checked:border-cash has-checked:ring-2 has-checked:ring-cash/20
+                  {% elif tone == 'neutral' %}border-slate-200 bg-white has-checked:border-cash has-checked:ring-2 has-checked:ring-cash/20
+                  {% else %}border-slate-200 bg-slate-50 has-checked:border-slate-500 has-checked:ring-2 has-checked:ring-slate-300/60{% endif %}">
+
+            <input type="radio" name="{{ radio.data.name }}" value="{{ radio.data.value }}" id="{{ radio.id_for_label }}" class="peer sr-only" {% if radio.data.selected %}checked{% endif %} {% if field.field.required %}required{% endif %}><div class="flex h-20 w-full items-center justify-center transition-transform duration-300 peer-checked:scale-110 sm:h-24">
+              {% if radio.data.image %}
+                {% image radio.data.image max-240x240 class="max-h-full w-auto object-contain" alt="" %}
+              {% elif tone == 'silver' or tone == 'bronze' or tone == 'ruby' %}
+                <div class="w-14 sm:w-18">
+                  {% include 'home/includes/formule_shield.html' with compact=True title=radio.choice_label tone=tone %}
+                </div>
+              {% endif %}
+            </div>
+            <span dir="auto" class="text-xs font-semibold tracking-wide uppercase sm:text-sm
+                  {% if tone == 'bronze' %}text-amber-800{% elif tone == 'ruby' %}text-cash{% else %}text-slate-700{% endif %}">{{ radio.choice_label }}</span>
+
+            <span class="grid size-4 place-items-center rounded-full border-2 border-slate-400 bg-white transition peer-checked:border-cash peer-checked:[&>span]:scale-100" aria-hidden="true">
+              <span class="size-2 scale-0 rounded-full bg-cash transition-transform duration-200"></span>
+            </span>
+          </label>
+        {% endwith %}
+      {% endfor %}
+    </div>
+
+    {% if field.errors %}<p class="mt-2 text-center text-xs font-medium text-red-600">{{ field.errors.0 }}</p>{% endif %}
+  </fieldset>
             {% else %}
               {% render_field field class='input w-full focus:border-cash/30 focus:outline-cash' placeholder=field.label %}
             {% endif %}
@@ -126,4 +179,187 @@
       <button type="submit" class="mt-6 py-2.5 px-4 text-sm rounded-3xl max-w-full font-semibold cursor-pointer text-white border border-cash bg-cash hover:bg-cash-800 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cash">{{ self.button_text }}</button>
     </form>
   </div>
+
+  {% elif self.form_type == 'Precommande' %}
+  {% if form.is_bound and form.is_valid %}
+    <div
+      id="precommande-container"
+      role="status"
+      aria-live="polite"
+      class="py-4 text-center transition-all duration-300 sm:py-6"
+    >
+      <div class="relative mx-auto mb-5 flex size-20 items-center justify-center">
+        <span
+          class="animate-[pulse-ring_2.2s_ease-in-out_infinite] absolute inset-0 rounded-full bg-emerald-400/30"
+          aria-hidden="true"
+        ></span>
+        <div class="relative flex size-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-8 ring-emerald-500/10 transition-transform duration-300">
+          <svg class="size-9 animate-[pulse-ring_0.5s_ease-out]" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path opacity="0.4" d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM3.5 12C3.5 7.30558 7.30558 3.5 12 3.5C16.6944 3.5 20.5 7.30558 20.5 12C20.5 16.6944 16.6944 20.5 12 20.5C7.30558 20.5 3.5 16.6944 3.5 12Z" fill="currentColor" />
+            <path d="M15.507 10.5245C15.7999 10.2316 15.7999 9.7567 15.507 9.46381C15.2141 9.17092 14.7392 9.17092 14.4464 9.46381L10.9648 12.9453L9.55352 11.534C9.26063 11.2412 8.78575 11.2412 8.49286 11.5341C8.19997 11.8269 8.19997 12.3018 8.49287 12.5947L10.4345 14.5363C10.7274 14.8292 11.2023 14.8292 11.4952 14.5363L15.507 10.5245Z" fill="currentColor" />
+          </svg>
+        </div>
+      </div>
+      <div dir="auto" class="mx-auto max-w-md text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+        {{ self.thank_you_text|safe }}
+      </div>
+
+      {% if self.thankyou_button_text %}
+        <div class="pt-5">
+          <a
+            hx-get="{% pageurl self %}"
+            hx-trigger="click"
+            hx-target="#precommande-container"
+            hx-swap="outerHTML transition:true"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-3xl border border-cash bg-cash px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-cash-800 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-cash"
+          >
+            {{ self.thankyou_button_text }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+    <div id="precommande-container" class="transition-all duration-300">
+      <div class="mx-auto max-w-lg text-center">
+        {% if self.title %}
+          <div class="flex items-center justify-center gap-3" aria-hidden="true">
+            <span class="h-px w-8 bg-cash/40"></span>
+            <p dir="auto" class="text-[11px] font-extrabold tracking-[0.22em] text-cash uppercase">
+              {{ self.title }}
+            </p>
+            <span class="h-px w-8 bg-cash/40"></span>
+          </div>
+        {% endif %}
+     {% if self.subtitle %}
+        <h2 id="preorder-modal-title" dir="auto" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          {{ self.subtitle|default:self.subtitle }}
+        </h2>
+        {%endif%}
+        
+      </div>
+      <form
+        hx-post="{% pageurl self %}"
+        hx-target="#precommande-container"
+        hx-swap="outerHTML transition:true"
+        class="mt-6"
+      >
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+          {% for field in form %}
+            <div class="{{ field.field.widget.attrs.class_div|default:'' }} {% if field|widget_type == 'textarea' or field|widget_type == 'checkboxinput' or field|widget_type == 'imageradioselect' %}sm:col-span-2{% endif %}">
+              {% if field|widget_type == 'textarea' %}
+                {% render_field field rows="3" class="textarea w-full rounded-xl border border-slate-300/90 bg-white px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 transition-all duration-200 focus:border-cash focus:ring-2 focus:ring-cash/15 focus:outline-none" placeholder=field.label %}
+              {% elif field|widget_type == 'checkboxinput' %}
+                <div class="mt-1 flex items-start gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 transition-colors duration-200 hover:bg-slate-50">
+                  {% render_field field class="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-slate-300 text-cash accent-cash focus:ring-cash" %}
+                  <div class="text-xs leading-relaxed font-medium text-slate-700 sm:text-sm">
+                    <label for="{{ field.id_for_label }}" class="cursor-pointer">
+                      {{ field.help_text }}
+                      <a
+                        href="{% if LANGUAGE_CODE == 'fr' %}
+                          {% pageurl settings.base.loi_18_07_consentement.privacy_policy_page_fr %}
+                        {% elif LANGUAGE_CODE == 'en' %}
+                          {% pageurl settings.base.loi_18_07_consentement.privacy_policy_page_en %}
+                        {% elif LANGUAGE_CODE == 'ar' %}
+                          {% pageurl settings.base.loi_18_07_consentement.privacy_policy_page_ar %}
+                        {% endif %}"
+                        target="_blank"
+                        class="ms-1 font-semibold text-cash underline transition-colors hover:text-cash-800 whitespace-nowrap"
+                      >
+                        {% if LANGUAGE_CODE == 'fr' %}
+                          {{ settings.base.loi_18_07_consentement.privacy_policy_title_fr }}
+                        {% elif LANGUAGE_CODE == 'en' %}
+                          {{ settings.base.loi_18_07_consentement.privacy_policy_title_en }}
+                        {% elif LANGUAGE_CODE == 'ar' %}
+                          {{ settings.base.loi_18_07_consentement.privacy_policy_title_ar }}
+                        {% endif %}
+                      </a>
+                      {% if field.field.required %}
+                        <span class="text-cash font-bold">*</span>
+                      {% endif %}
+                    </label>
+                  </div>
+                </div>
+
+              {% elif field|widget_type == 'imageradioselect' %}
+                <fieldset class="pt-1">
+                  <legend class="mb-3 w-full text-center text-sm font-extrabold tracking-tight text-slate-900">
+                    {{ field.label }}{% if field.field.required %}<span class="ms-0.5 text-cash">*</span>{% endif %}
+                  </legend>
+                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-3.5">
+                    {% for radio in field %}
+                      {% with tone=radio.data.tone %}
+                        <label
+                          for="{{ radio.id_for_label }}"
+                          class="group relative flex cursor-pointer flex-col items-center justify-between gap-2 rounded-2xl border px-3 pt-3.5 pb-3 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md has-focus-visible:ring-4 has-focus-visible:ring-cash/20
+                            {% if tone == 'bronze' %}border-amber-200 bg-amber-50/60 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:ring-2 has-checked:ring-amber-300/70 has-checked:shadow-sm
+                            {% elif tone == 'ruby' %}border-cash/25 bg-cash/5 has-checked:border-cash has-checked:bg-cash/8 has-checked:ring-2 has-checked:ring-cash/25 has-checked:shadow-sm
+                            {% elif tone == 'neutral' %}border-slate-200 bg-white has-checked:border-cash has-checked:bg-cash/[0.03] has-checked:ring-2 has-checked:ring-cash/20 has-checked:shadow-sm
+                            {% else %}border-slate-200 bg-slate-50/80 has-checked:border-slate-600 has-checked:bg-slate-100/90 has-checked:ring-2 has-checked:ring-slate-300/70 has-checked:shadow-sm{% endif %}"
+                        >
+                          <input
+                            type="radio"
+                            name="{{ radio.data.name }}"
+                            value="{{ radio.data.value }}"
+                            id="{{ radio.id_for_label }}"
+                            class="peer sr-only"
+                            {% if radio.data.selected %}checked{% endif %}
+                            {% if field.field.required %}required{% endif %}
+                          >
+
+                          <div class="flex h-16 w-full items-center justify-center transition-transform duration-300 group-hover:scale-105 peer-checked:scale-110 sm:h-20">
+                            {% if radio.data.image %}
+                              {% image radio.data.image max-240x240 class="max-h-full w-auto object-contain" alt="" %}
+                            {% elif tone == 'silver' or tone == 'bronze' or tone == 'ruby' %}
+                              <div class="w-12 sm:w-16">
+                                {% include 'home/includes/formule_shield.html' with compact=True title=radio.choice_label tone=tone %}
+                              </div>
+                            {% endif %}
+                          </div>
+
+                          <span
+                            dir="auto"
+                            class="text-xs font-extrabold tracking-wider uppercase
+                              {% if tone == 'bronze' %}text-amber-800{% elif tone == 'ruby' %}text-cash{% else %}text-slate-800{% endif %}"
+                          >
+                            {{ radio.choice_label }}
+                          </span>
+
+                          <span
+                            class="grid size-4 place-items-center rounded-full border-2 border-slate-400 bg-white transition-all duration-200 peer-checked:border-cash peer-checked:[&>span]:scale-100"
+                            aria-hidden="true"
+                          >
+                            <span class="size-2 scale-0 rounded-full bg-cash transition-transform duration-200"></span>
+                          </span>
+                        </label>
+                      {% endwith %}
+                    {% endfor %}
+                  </div>
+                </fieldset>
+              {% else %}
+                {% render_field field class="input h-11 w-full rounded-xl border border-slate-300/90 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-400 transition-all duration-200 focus:border-cash focus:ring-2 focus:ring-cash/15 focus:outline-none" placeholder=field.label %}
+              {% endif %}
+              {% if field.errors %}
+                <div class="mt-2 flex w-full flex-col gap-1 box-border rounded-xl border border-red-200 bg-red-50/90 p-2.5 text-xs font-medium text-red-600">
+                  {% for error in field.errors %}
+                    <span>{{ error }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        <div class="mt-6 text-center">
+          <button
+            type="submit"
+            class="inline-flex w-full max-w-sm cursor-pointer items-center justify-center rounded-full border border-cash bg-cash px-7 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-cash-800 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-cash focus-visible:ring-offset-2"
+          >
+            {{ self.button_text }}
+          </button>
+        </div>
+      </form>
+    </div>
+  {% endif %}
 {% endif %}
