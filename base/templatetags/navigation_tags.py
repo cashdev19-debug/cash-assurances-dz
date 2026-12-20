@@ -327,3 +327,8 @@ def nav_dropdown(context, block, lang):
  
     title = block.get(f"title_{lang}") or block.get("title_fr") or ""
     return {"title": title, "items": items, "active": any(i["active"] for i in items)}
+
+
+@register.filter
+def custom_field_type(bound_field):
+    return bound_field.field.widget.attrs.get("data-field-type", "")

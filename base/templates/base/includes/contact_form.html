@@ -1,0 +1,65 @@
+{% load static wagtailcore_tags wagtailimages_tags widget_tweaks compress navigation_tags %}
+{% if form.is_bound and form.is_valid %}
+  <div id="contact-container" role="status" aria-live="polite" class="w-full py-4 text-center transition-all duration-300 sm:py-6">
+    <div class="relative mx-auto mb-5 flex size-20 items-center justify-center">
+      <span class="animate-[pulse-ring_2.2s_ease-in-out_infinite] absolute inset-0 rounded-full bg-emerald-400/30" aria-hidden="true"></span>
+      <div class="relative flex size-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-8 ring-emerald-500/10 transition-transform duration-300">
+        <svg class="size-9 animate-[pulse-ring_0.5s_ease-out]" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path opacity="0.4" d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM3.5 12C3.5 7.30558 7.30558 3.5 12 3.5C16.6944 3.5 20.5 7.30558 20.5 12C20.5 16.6944 16.6944 20.5 12 20.5C7.30558 20.5 3.5 16.6944 3.5 12Z" fill="currentColor" />
+          <path d="M15.507 10.5245C15.7999 10.2316 15.7999 9.7567 15.507 9.46381C15.2141 9.17092 14.7392 9.17092 14.4464 9.46381L10.9648 12.9453L9.55352 11.534C9.26063 11.2412 8.78575 11.2412 8.49286 11.5341C8.19997 11.8269 8.19997 12.3018 8.49287 12.5947L10.4345 14.5363C10.7274 14.8292 11.2023 14.8292 11.4952 14.5363L15.507 10.5245Z" fill="currentColor" />
+        </svg>
+      </div>
+    </div>
+    <div dir="auto" class="mx-auto max-w-md text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">{{ self.thank_you_text|safe }}</div>
+    {% if self.thankyou_button_text %}
+      <div class="pt-5">
+        <a hx-get="{% pageurl self %}" hx-trigger="click" hx-target="#contact-container" hx-swap="outerHTML transition:true" class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-3xl border border-cash bg-cash px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-cash-800 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-cash">{{ self.thankyou_button_text }}</a>
+      </div>
+    {% endif %}
+  </div>
+{% else %}
+  <div id="contact-container" class="w-full max-w-none">
+    <form hx-post="{% pageurl self %}" hx-target="#contact-container" hx-swap="outerHTML" class="flex w-full flex-col gap-6 rounded-md  bg-white p-6 md:p-8">
+      {% csrf_token %}
+      <div class="grid w-full grid-cols-1 gap-3 md:grid-cols-2">
+        {% for field in form %}
+          {% if field|widget_type == 'textarea' or field|custom_field_type == 'confidentiality' or field|custom_field_type == 'imageradioselect' %}
+            <div class="w-full min-w-0 md:col-span-2 {{ field.field.widget.attrs.class_div }}">
+              {% if field|widget_type == 'textarea' %}
+                {% render_field field class='textarea block w-full min-w-0 focus:border-cash/30 focus:outline-cash' placeholder=field.label %}
+              {% elif field|custom_field_type == 'confidentiality' %}
+                <div class="w-full min-w-0">
+                  {% include 'base/includes/form_custom_divs/confidentiality.html' %}
+                </div>
+              {% elif field|custom_field_type == 'imageradioselect' %}
+                <div class="w-full min-w-0">
+                  {% include 'base/includes/form_custom_divs/imageradioselect.html' %}
+                </div>
+              {% endif %}
+              {% if field.errors %}
+                <div class="mt-2 flex w-full flex-col gap-1 box-border rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-600">
+                  {% for error in field.errors %}
+                    <span>{{ error }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="w-full min-w-0 {{ field.field.widget.attrs.class_div }}">
+              {% render_field field class='input block w-full min-w-0 focus:border-cash/30 focus:outline-cash' placeholder=field.label %}
+              {% if field.errors %}
+                <div class="mt-2 flex w-full flex-col gap-1 box-border rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-600">
+                  {% for error in field.errors %}
+                    <span>{{ error }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="w-full cursor-pointer rounded-3xl border border-cash bg-cash px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-cash-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-cash">{{ self.button_text }}</button>
+    </form>
+  </div>
+{% endif %}

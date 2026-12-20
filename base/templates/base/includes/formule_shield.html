@@ -1,0 +1,51 @@
+{% load static wagtailcore_tags wagtailimages_tags widget_tweaks compress navigation_tags %}
+<div class="@container relative mx-auto {% if compact %}aspect-144/180{% else %}aspect-200/240{% endif %} w-full select-none {% if tone == 'bronze' %}[--rim-a:#f6dca8] [--rim-b:#b77a32] [--rim-c:#ecc47f] [--face-a:#e2b574] [--face-b:#a8672a] [--pod-a:#ecc98f] [--pod-b:#a8691f]{% elif tone == 'ruby' %}[--rim-a:#f4a8a8] [--rim-b:#9c1717] [--rim-c:#e46a6a] [--face-a:#cf2a30] [--face-b:#7a0d12] [--pod-a:#dc4a4a] [--pod-b:#7a0d12]{% else %}[--rim-a:#f7f7f7] [--rim-b:#8f9195] [--rim-c:#e6e6e6] [--face-a:#a0a3a7] [--face-b:#585b60] [--pod-a:#e2e2e2] [--pod-b:#8a8c90]{% endif %}">
+  <svg class="absolute inset-0 size-full drop-shadow-[0_10px_12px_rgba(0,0,0,.16)]" {% if compact %}viewBox="8 0 144 180"{% else %}viewBox="0 0 200 240"{% endif %} fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="fs-{{ tone }}-rim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--rim-a)"/><stop offset=".42" style="stop-color:var(--rim-b)"/>
+        <stop offset=".7" style="stop-color:var(--rim-c)"/><stop offset="1" style="stop-color:var(--rim-b)"/>
+      </linearGradient>
+      <linearGradient id="fs-{{ tone }}-face" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" style="stop-color:var(--face-a)"/><stop offset="1" style="stop-color:var(--face-b)"/>
+      </linearGradient>
+      <linearGradient id="fs-{{ tone }}-pod" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--pod-a)"/><stop offset="1" style="stop-color:var(--pod-b)"/>
+      </linearGradient>
+      <clipPath id="fs-{{ tone }}-clip"><path d="M80 13 L140 31 V84 C140 122 113 151 80 166 C47 151 20 122 20 84 V31 Z"/></clipPath>
+    </defs>
+    {% if not compact %}
+    <ellipse cx="100" cy="222" rx="86" ry="11" fill="#000" opacity=".1"/>
+    <path d="M12 206 V218 C12 227 52 234 100 234 C148 234 188 227 188 218 V206 Z" fill="url(#fs-{{ tone }}-pod)"/>
+    <ellipse cx="100" cy="206" rx="88" ry="13" style="fill:var(--pod-a)"/>
+    <ellipse cx="100" cy="206" rx="70" ry="9" fill="#000" opacity=".07"/>
+    <ellipse cx="100" cy="204" rx="30" ry="5" fill="#000" opacity=".22"/>
+    {% endif %}
+    <g transform="{% if compact %}translate(0 0){% else %}translate(20 28){% endif %}">
+      <path d="M80 4 L148 24 V84 C148 128 118 160 80 176 C42 160 12 128 12 84 V24 Z" fill="url(#fs-{{ tone }}-rim)"/>
+      <path d="M80 13 L140 31 V84 C140 122 113 151 80 166 C47 151 20 122 20 84 V31 Z" fill="url(#fs-{{ tone }}-face)"/>
+      <g clip-path="url(#fs-{{ tone }}-clip)">
+        <path d="M80 13 L20 31 V84 C20 122 47 151 80 166 Z" fill="#fff" opacity=".12"/>
+        <path d="M80 13 L140 31 V84 C140 122 113 151 80 166 Z" fill="#000" opacity=".1"/>
+        <rect x="20" y="104" width="120" height="26" fill="#000" opacity=".3"/>
+        <rect x="20" y="104" width="120" height="1" fill="#fff" opacity=".35"/>
+        <rect x="20" y="129" width="120" height="1" fill="#fff" opacity=".25"/>
+      </g>
+
+      {% if tone == 'bronze' %}
+        <path d="M70 75 L66 92 L74 88 L78 77Z M90 75 L94 92 L86 88 L82 77Z" fill="#fff" opacity=".9"/>
+        <circle cx="80" cy="60" r="17" stroke="#fff" stroke-width="3"/>
+        <polygon points="80,51 82.1,57.1 88.6,57.2 83.4,61.1 85.3,67.3 80,63.6 74.7,67.3 76.6,61.1 71.4,57.2 77.9,57.1" fill="#fff"/>
+      {% elif tone == 'ruby' %}
+        <path d="M67 48 H93 L104 60 L80 86 L56 60 Z" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M56 60 H104 M67 48 L74 60 L80 86 M93 48 L86 60 L80 86" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      {% else %}
+        <path d="M80 42 L103 49 V66 C103 79 93 88 80 93 C67 88 57 79 57 66 V49 Z" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M69 66 L77 74 L92 57" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      {% endif %}
+    </g>
+  </svg>
+  <div class="absolute flex items-center justify-center {% if compact %}inset-x-[12%] top-[57.8%] h-[14.4%]{% else %}inset-x-[22%] top-[55%] h-[10.8%]{% endif %}" aria-hidden="true">
+    <span dir="auto" class="max-w-full truncate {% if compact %}text-[8.9cqw]{% else %}text-[6.4cqw]{% endif %} font-extrabold uppercase leading-none tracking-wide text-white [text-shadow:0_1px_2px_rgba(0,0,0,.35)]">{{ title }}</span>
+  </div>
+</div>

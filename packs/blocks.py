@@ -150,8 +150,7 @@ class PackBuilderSectionBlock(blocks.StructBlock):
             if request and hasattr(specific_page, "localized"):
                 specific_page = specific_page.localized
 
-            # Check whether the chosen page is a FormPage (adjust class check if needed)
-            if hasattr(specific_page, "get_form") and specific_page._meta.model_name == "formpage":
+            if hasattr(specific_page, "get_form") and specific_page._meta.model_name == "formulairepage":
                 user = getattr(request, "user", None)
                 context["is_form_modal"] = True
                 context["form_page"] = specific_page

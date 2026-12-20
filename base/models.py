@@ -351,7 +351,39 @@ class DocumentsLegalesPage(Page):
         FieldPanel("sections"),
     ]
 
+from wagtail.contrib.forms.views import SubmissionsListView
+from django.utils.html import format_html
 
+class RecruitmentSubmissionsListView(SubmissionsListView):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.is_export:
+            return context
+        column_names = [name for name, label in self.form_page.get_data_fields()]
+        file_field_names = {
+            f.clean_name
+            for f in self.form_page.get_form_fields()
+            if f.field_type == "file"
+        }
+        submissions = context[self.context_object_name]
+        for submission, row in zip(submissions, context["data_rows"]):
+            form_data = submission.get_data()
+            for idx, name in enumerate(column_names):
+                if name not in file_field_names:
+                    continue
+                file_path = form_data.get(name)
+                if not file_path:
+                    continue
+                if str(file_path).startswith(("http://", "https://", "/")):
+                    file_url = file_path
+                else:
+                    file_url = default_storage.url(file_path)
+                row["fields"][idx] = format_html(
+                    '<a href="{}" target="_blank" rel="noopener" class="button button-small button-secondary">'
+                    "Download CV</a>",
+                    file_url,
+                )
+        return context
 
 
 
@@ -387,13 +419,12 @@ class ImageRadioSelect(forms.RadioSelect):
 
 
 
-class FormField(TranslatableMixin,AbstractFormField):
-    page = ParentalKey("FormPage", on_delete=models.CASCADE, related_name="form_fields")
-    
-
-    
+class FormulaireField(TranslatableMixin,AbstractFormField):
+    page = ParentalKey("FormulairePage", on_delete=models.CASCADE, related_name="formulaire_fields")
     CUSTOM_FIELD_CHOICES = list(FORM_FIELD_CHOICES) + [
         ("phone", "Phone Number"),
+        ("file", "File Upload"),
+        ("wilaya", "Wilaya Select"),
         ("image_radio", "Radio cards with images"),
         ("confidentiality", "Confidentiality Check"),
     ]
@@ -423,64 +454,82 @@ class FormField(TranslatableMixin,AbstractFormField):
     ]
 
 
+
 class CustomFormBuilder(FormBuilder):
     def create_phone_field(self, field, options):
         widget = forms.TextInput(attrs={
-            'type': 'tel',
-            'data-field-type': 'phone' 
+            "type": "tel",
+            "data-field-type": "phone",
         })
         return forms.CharField(widget=widget, **options)
-    
+
     def create_file_field(self, field, options):
-            def validate_resume(uploaded_file):
-                valid_mime_types = [
-                    'application/pdf', 
-                    'application/msword', 
-                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-                ]
-                if uploaded_file.content_type not in valid_mime_types:
-                    raise ValidationError("Invalid file type. Only PDF and Word documents are permitted.")
-    
-                if uploaded_file.size > 5 * 1024 * 1024:
-                    raise ValidationError("File size exceeds the 5MB limit.")
-    
-            options['validators'] = options.get('validators', []) + [validate_resume]
-            return forms.FileField(**options)
-        
+        def validate_resume(uploaded_file):
+            valid_mime_types = [
+                "application/pdf",
+                "application/msword",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ]
+            if uploaded_file.content_type not in valid_mime_types:
+                raise ValidationError(
+                    "Invalid file type. Only PDF and Word documents are permitted."
+                )
+
+            if uploaded_file.size > 5 * 1024 * 1024:
+                raise ValidationError("File size exceeds the 5MB limit.")
+
+        options["validators"] = list(options.get("validators", [])) + [validate_resume]
+        widget = forms.FileInput(attrs={
+            "data-field-type": "file",
+        })
+        return forms.FileField(widget=widget, **options)
+
     def create_confidentiality_field(self, field, options):
         widget = forms.CheckboxInput(attrs={
             "data-field-type": "confidentiality",
         })
         return forms.BooleanField(widget=widget, **options)
-    
-    
+
     def create_wilaya_field(self, field, options):
-            wilayas = Wilaya.objects.all()
-            choices = [('', options['help_text'])] + [(w.nom, str(w)) for w in wilayas]
-            options['choices'] = choices
-            return forms.ChoiceField(**options)
-        
-    def create_image_radio_field(self, field, options):        
-            choices, extras = [], {}
-            for card in field.choice_cards:
-                data = card.value
-                label = data["label"]
-                choices.append((label, label))
-                extras[label] = {"image": data["image"], "tone": data["tone"]}
-            options["choices"] = choices
-            return forms.ChoiceField(widget=ImageRadioSelect(option_extras=extras), **options)
-        
+        widget = forms.Select(attrs={
+            "data-field-type": "wilaya",
+        })
+        wilayas = Wilaya.objects.all()
+        empty_label = options.get("help_text") or "Select a wilaya"
+        options["choices"] = [("", empty_label)] + [(w.nom, str(w)) for w in wilayas]
+        return forms.ChoiceField(widget=widget, **options)
+
+    def create_image_radio_field(self, field, options):
+        choices, extras = [], {}
+        for card in field.choice_cards:
+            data = card.value
+            label = data["label"]
+            choices.append((label, label))
+            extras[label] = {"image": data["image"], "tone": data["tone"]}
+        options["choices"] = choices
+        widget = ImageRadioSelect(
+            option_extras=extras,
+            attrs={"data-field-type": "imageradioselect"},
+        )
+        return forms.ChoiceField(widget=widget, **options)
+
     def get_create_field_function(self, type):
-        if type == 'file':
-                    create_field_function = self.create_file_field
-        elif type == 'wilaya':
-                    create_field_function = self.create_wilaya_field
-        else:
-                    create_field_function = super().get_create_field_function(type)
+        custom_handlers = {
+            "phone": self.create_phone_field,
+            "file": self.create_file_field,
+            "confidentiality": self.create_confidentiality_field,
+            "wilaya": self.create_wilaya_field,
+            "image_radio": self.create_image_radio_field,
+        }
+        create_field_function = custom_handlers.get(
+            type, super().get_create_field_function(type)
+        )
 
         def wrapped_create_field_function(field, options):
             created_field = create_field_function(field, options)
-            created_field.widget.attrs.update({"class_div": field.class_div})
+            class_div = getattr(field, "class_div", None)
+            if class_div:
+                created_field.widget.attrs["data-class-div"] = class_div
             return created_field
 
         return wrapped_create_field_function
@@ -509,12 +558,13 @@ def get_error_message(field_type, error_key, lang=None):
     return error_dict.get(
         lang, error_dict.get("fr", error_dict.get("en", "Une erreur s'est produite."))
     )
-class FormPage(AbstractForm):
+class FormulairePage(AbstractForm):
     form_type = models.CharField(
         max_length=50, null=True,
         choices={"Contact": "Contact", "Newsletter": "Newsletter", "Precommande": "Precommande","Recrutement": "Recrutement"},
     )
     form_builder = CustomFormBuilder
+    submissions_list_view_class = RecruitmentSubmissionsListView
     subtitle =models.CharField(max_length=100)
     cover_image = models.ForeignKey(
             'wagtailimages.Image',
@@ -542,7 +592,7 @@ class FormPage(AbstractForm):
         FieldPanel('cover_image'),
         FieldPanel("subtitle"),
         FieldPanel("form_type"),
-        InlinePanel("form_fields"),
+        InlinePanel("formulaire_fields"),
         FieldPanel("button_text"),
         FieldPanel("thank_you_text"),
         FieldPanel("thankyou_button_text"),
@@ -566,7 +616,7 @@ class FormPage(AbstractForm):
                 if request.headers.get("HX-Request"):
                     return render(
                         request,
-                        "home/partials/contact_form_partial.html",
+                        "base/formulaire_page.html#form",
                         {"self": self, "form": form, "LANGUAGE_CODE": current_lang},
                     )
                 return self.render_landing_page(
@@ -576,15 +626,16 @@ class FormPage(AbstractForm):
                 if request.headers.get("HX-Request"):
                     return render(
                         request,
-                        "home/partials/contact_form_partial.html",
+                        "base/formulaire_page.html#form",
                         {"self": self, "form": form, "LANGUAGE_CODE": current_lang},
                     )
-        if request.method == 'GET' and request.headers.get('HX-Request'):
-                    form = self.get_form(page=self, user=request.user)
-                    return render(request, "home/partials/contact_form_partial.html", {
-                        'self': self,
-                        'form': form,
-                    })
+        if request.method == 'GET':
+            form = self.get_form(page=self, user=request.user)
+            if request.headers.get('HX-Request'):
+                return render(request, "base/formulaire_page.html#form", {
+                            'self': self,
+                            'form': form,
+                })
                                  
             
             
@@ -593,7 +644,7 @@ class FormPage(AbstractForm):
         return render(request, self.get_template(request), context)
     
     def get_form_fields(self):
-            return self.custom_form_fields.all()
+            return self.formulaire_fields.all()
         
     def get_message(self, field_type, error_key):
         custom = {
@@ -606,11 +657,11 @@ class FormPage(AbstractForm):
     def email_already_registered(self, value):
         pages = type(self).objects.filter(
             translation_key=self.translation_key
-        ).prefetch_related("form_fields")
+        ).prefetch_related("formulaire_fields")
 
         query = Q()
         for page in pages:
-            for field in page.form_fields.all():
+            for field in page.formulaire_fields.all():
                 if field.field_type == "email":
                     query |= Q(**{f"form_data__{field.clean_name}__iexact": value})
         if not query:
@@ -621,7 +672,7 @@ class FormPage(AbstractForm):
         form_class = super().get_form_class()
         page = self
 
-        fields = list(page.form_fields.all())
+        fields = list(page.formulaire_fields.all())
         phone_names = [f.clean_name for f in fields if f.field_type == "phone"]
         email_names = [f.clean_name for f in fields if f.field_type == "email"]
         is_newsletter = page.form_type == "Newsletter"

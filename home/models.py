@@ -244,11 +244,12 @@ class FormPage(AbstractForm):
                         "home/partials/contact_form_partial.html",
                         {"self": self, "form": form, "LANGUAGE_CODE": current_lang},
                     )
-        if request.method == 'GET' and request.headers.get('HX-Request'):
-                    form = self.get_form(page=self, user=request.user)
+        if request.method == 'GET':
+                form = self.get_form(page=self, user=request.user)
+                if request.headers.get('HX-Request'):
                     return render(request, "home/partials/contact_form_partial.html", {
-                        'self': self,
-                        'form': form,
+                            'self': self,
+                            'form': form,
                     })
                                  
             
