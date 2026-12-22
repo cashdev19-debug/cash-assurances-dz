@@ -112,7 +112,7 @@ class RecrutementBlock(blocks.StructBlock):
 class contactBlock(blocks.StructBlock):
     title = blocks.CharBlock(max_length=100)
     subtitle = blocks.CharBlock(max_length=150)
-    form = blocks.PageChooserBlock(page_type="home.FormPage")
+    form = blocks.PageChooserBlock(page_type="base.FormulairePage")
     class Meta : 
         template = "home/blocks/contact_block.html"
 
@@ -120,7 +120,7 @@ class contactBlock(blocks.StructBlock):
 class FormChooserBlock(blocks.PageChooserBlock):
     title = blocks.CharBlock(max_length=100)
     subtitle = blocks.CharBlock(max_length=150)
-    form = blocks.PageChooserBlock(page_type="home.FormPage")
+    form = blocks.PageChooserBlock(page_type="base.FormulairePage")
     class Meta:
         template = "home/blocks/contact_block.html"
 
@@ -129,7 +129,7 @@ class newsletterBlock(blocks.StructBlock):
     title = blocks.CharBlock(max_length=100)
     subtitle = blocks.CharBlock(max_length=150)
     background_img= ImageChooserBlock()
-    form = blocks.PageChooserBlock(page_type="home.FormPage")
+    form = blocks.PageChooserBlock(page_type="base.FormulairePage")
 
     class Meta : 
         template = "home/blocks/newsletter_block.html"

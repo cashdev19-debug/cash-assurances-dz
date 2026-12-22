@@ -2,10 +2,11 @@
 
 @plugin "daisyui" {
   themes: light --default;
-}
+};
 
-;
-@tailwindcss/typography @custom-variant dark (&:where(.dark, .dark *));
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
 
 @layer base {
   [x-cloak] {

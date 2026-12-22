@@ -1,6 +1,6 @@
 {% load static wagtailcore_tags wagtailimages_tags i18n widget_tweaks compress navigation_tags%}
 {% get_current_language as LANGUAGE_CODE %}
-<div class="flex items-center flex-nowrap gap-x-2 mt-2">
+<div class="flex text-start items-center flex-nowrap gap-x-2 mt-2">
   {% render_field field class='h-4 w-4 shrink-0 rounded border-gray-300 text-cash accent-cash focus:ring-cash cursor-pointer' %}
   <div class="text-sm font-medium text-gray-700">
     <label for="{{ field.id_for_label }}" class="cursor-pointer">

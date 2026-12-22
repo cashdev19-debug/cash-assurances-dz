@@ -15,7 +15,7 @@ class CategoryBlock(blocks.StructBlock):
 class NewsLetterBlock(blocks.StructBlock):
     title = blocks.CharBlock(max_length=100)
     subtitle = blocks.CharBlock(max_length=150)
-    form = blocks.PageChooserBlock(page_type="home.FormPage")
+    form = blocks.PageChooserBlock(page_type="base.FormulairePage")
 
     class Meta:
         template = "news/blocks/news_letter_block.html"

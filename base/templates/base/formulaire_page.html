@@ -10,12 +10,10 @@
     {% endif %}
   {% endpartialdef %}
 
+  {% include 'includes/page_header_title_old.html' %}
   <section class="px-4 md:px-8 mt-6">
     <div class="max-w-5xl my-10 max-lg:max-w-3xl mx-auto">
-      <div class="text-center max-w-3xl mx-auto mb-12">
-        <h2 class="text-3xl font-bold text-slate-900 mb-4 md:text-4xl">{{ self.title }}</h2>
-        <p class="text-base leading-relaxed text-slate-600">{{ self.subtitle|safe }}</p>
-      </div>
+
 
       <div class="grid {% if self.form_type == 'Contact' %}lg:grid-cols-5{% else %}grid-cols-1{% endif %} items-stretch gap-6 lg:gap-8 p-2 rounded-3xl">
         {% if self.form_type == 'Contact' %}
@@ -71,7 +69,7 @@
           </div>
         {% endif %}
 
-        <div class="{% if self.form_type == 'Contact' %}lg:col-span-3 max-lg:order-1{% else %}max-w-2xl w-full mx-auto{% endif %} bg-white border border-slate-300  rounded-3xl p-6 sm:p-2 flex flex-col justify-center">
+        <div class="{% if self.form_type == 'Contact' %}lg:col-span-3 max-lg:order-1{% else %}max-w-2xl w-full mx-auto{% endif %} bg-white border border-slate-300 max-w-7xl rounded-3xl p-6 sm:p-2 flex flex-col justify-center">
           {% if form %}
             {% partial form %}
           {% endif %}

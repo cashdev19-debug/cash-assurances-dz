@@ -19,12 +19,12 @@
       {% endif %}
     </div>
   {% else %}
-    <div class="max-w-5xl mx-auto " id="form-container">
+    <div id="form-container">
       <form hx-post="{% pageurl self %}" hx-target="#form-container" hx-swap="outerHTML" enctype="multipart/form-data" class="grid md:grid-cols-1 gap-6 rounded-3xl p-6 bg-white md:p-8">
         {% csrf_token %}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           {% for field in form %}
-            <div class="{% if field|widget_type == 'fileinput' or field|widget_type == 'confidentiality' %}
+            <div class="{% if field|widget_type == 'fileinput' or field|custom_field_type == 'confidentiality' %}
                 
           col-span-full
 
